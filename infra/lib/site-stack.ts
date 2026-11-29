@@ -4,6 +4,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
+import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import type { Construct } from "constructs";
 
 /**
@@ -13,6 +14,10 @@ import type { Construct } from "constructs";
 export class RingVoSiteStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
+    // Custom domain (ringvo.me). The cert must live in us-east-1 for CloudFront; pass its ARN with
+    // -c siteCertArn=... once ACM shows it as Issued. Without it the site stays on *.cloudfront.net.
+    const certArn = this.node.tryGetContext("siteCertArn") as string | undefined;
+    const domains = ((this.node.tryGetContext("siteDomains") as string | undefined) ?? "ringvo.me,www.ringvo.me").split(",").map((d) => d.trim()).filter(Boolean);
     const bucket = new s3.Bucket(this, "Site", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
@@ -45,6 +50,7 @@ export class RingVoSiteStack extends Stack {
       comment: "RingVo marketing site",
       defaultRootObject: "index.html",
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
+      ...(certArn ? { certificate: acm.Certificate.fromCertificateArn(this, "Cert", certArn), domainNames: domains } : {}),
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(bucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -65,6 +71,7 @@ export class RingVoSiteStack extends Stack {
       distributionPaths: ["/*"],
       memoryLimit: 512,
     });
-    new CfnOutput(this, "SiteUrl", { value: `https://${dist.distributionDomainName}` });
+    new CfnOutput(this, "SiteUrl", { value: certArn ? `https://${domains[domains.length - 1]}` : `https://${dist.distributionDomainName}` });
+    new CfnOutput(this, "CloudFrontDomain", { value: dist.distributionDomainName });
   }
 }
