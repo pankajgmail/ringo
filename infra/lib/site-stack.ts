@@ -5,6 +5,8 @@ import * as s3deploy from "aws-cdk-lib/aws-s3-deployment";
 import * as cloudfront from "aws-cdk-lib/aws-cloudfront";
 import * as origins from "aws-cdk-lib/aws-cloudfront-origins";
 import * as acm from "aws-cdk-lib/aws-certificatemanager";
+import * as route53 from "aws-cdk-lib/aws-route53";
+import * as targets from "aws-cdk-lib/aws-route53-targets";
 import type { Construct } from "constructs";
 
 /**
@@ -30,6 +32,11 @@ export class RingVoSiteStack extends Stack {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
       code: cloudfront.FunctionCode.fromInline(`function handler(event) {
   var r = event.request;
+  var h = r.headers.host && r.headers.host.value;
+  if (h && h.indexOf("www.") === 0) {
+    var qs = Object.keys(r.querystring).map(function (k) { return k + "=" + r.querystring[k].value; }).join("&");
+    return { statusCode: 301, statusDescription: "Moved Permanently", headers: { location: { value: "https://" + h.slice(4) + r.uri + (qs ? "?" + qs : "") } } };
+  }
   if (r.uri.endsWith("/")) r.uri += "index.html";
   return r;
 }`),
@@ -71,7 +78,18 @@ export class RingVoSiteStack extends Stack {
       distributionPaths: ["/*"],
       memoryLimit: 512,
     });
-    new CfnOutput(this, "SiteUrl", { value: certArn ? `https://${domains[domains.length - 1]}` : `https://${dist.distributionDomainName}` });
+    new CfnOutput(this, "SiteUrl", { value: certArn ? `https://${domains[0]}` : `https://${dist.distributionDomainName}` });
+    // DNS for the custom domain, when the Route53 zone ID is given (-c siteZoneId=...).
+    const zoneId = this.node.tryGetContext("siteZoneId") as string | undefined;
+    const apex = domains[0];
+    if (certArn && zoneId && apex) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, "Zone", { hostedZoneId: zoneId, zoneName: apex });
+      const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(dist));
+      domains.forEach((d, i) => {
+        new route53.ARecord(this, `A${i}`, { zone, recordName: d, target });
+        new route53.AaaaRecord(this, `AAAA${i}`, { zone, recordName: d, target });
+      });
+    }
     new CfnOutput(this, "CloudFrontDomain", { value: dist.distributionDomainName });
   }
 }
