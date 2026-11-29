@@ -308,7 +308,7 @@ export default function Settings() {
             {d?.isAdmin ? <Button title="Dashboard" icon="trend" kind="secondary" onPress={() => router.push("/admin")} /> : null}
             <Button title="Send feedback" icon="star" kind="secondary" onPress={() => router.push("/feedback")} />
             <View style={{ flexDirection: "row", justifyContent: "center", gap: 14, marginTop: 4 }}>
-              <Text accessibilityRole="link" style={[s.meta, { color: c.primaryText }]} onPress={() => Linking.openURL("mailto:support@ringo.app")}>Help & support</Text>
+              <Text accessibilityRole="link" style={[s.meta, { color: c.primaryText }]} onPress={() => Linking.openURL("mailto:ringvo.support@gmail.com")}>Help & support</Text>
               <Text accessibilityRole="link" style={[s.meta, { color: c.primaryText }]} onPress={() => Linking.openURL(`${config.webUrl}/privacy.html`)}>Privacy</Text>
               <Text accessibilityRole="link" style={[s.meta, { color: c.primaryText }]} onPress={() => Linking.openURL(`${config.webUrl}/terms.html`)}>Terms</Text>
             </View>

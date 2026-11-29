@@ -70,7 +70,7 @@ export function keyword(text: string, optOutType?: string): "stop" | "help" | "s
   if (t === "start" || t === "unstop") return "start";
   return null;
 }
-export const HELP_TEXT = "RingVo: texts only come during calls you start, to ask you a question. Reply STOP to stop texts. Help: support@ringo.app. Msg & data rates may apply.";
+export const HELP_TEXT = "RingVo: texts only come during calls you start, to ask you a question. Reply STOP to stop texts. Help: ringvo.support@gmail.com. Msg & data rates may apply.";
 
 export function questionText(kind: "decision" | "code" | "info", business: string, question: string) {
   return kind === "decision"
