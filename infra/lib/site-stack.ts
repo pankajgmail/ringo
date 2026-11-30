@@ -27,7 +27,7 @@ export class RingVoSiteStack extends Stack {
       removalPolicy: RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
     });
-    // "/faq" -> "/faq.html"-style clean URLs aren't needed; only map directory paths to index.html.
+    // Clean URLs: "/faq/" and "/faq" both serve /faq/index.html (one folder per page, built by apps/site/build.mjs).
     const indexFn = new cloudfront.Function(this, "Index", {
       runtime: cloudfront.FunctionRuntime.JS_2_0,
       code: cloudfront.FunctionCode.fromInline(`function handler(event) {
@@ -38,6 +38,7 @@ export class RingVoSiteStack extends Stack {
     return { statusCode: 301, statusDescription: "Moved Permanently", headers: { location: { value: "https://" + h.slice(4) + r.uri + (qs ? "?" + qs : "") } } };
   }
   if (r.uri.endsWith("/")) r.uri += "index.html";
+  else if (r.uri.split("/").pop().indexOf(".") === -1) r.uri += "/index.html";
   return r;
 }`),
     });
@@ -49,7 +50,7 @@ export class RingVoSiteStack extends Stack {
         referrerPolicy: { referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN, override: true },
         contentSecurityPolicy: {
           override: true,
-          contentSecurityPolicy: "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'",
+          contentSecurityPolicy: "default-src 'self'; script-src 'self' 'inline-speculation-rules'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'",
         },
       },
     });
