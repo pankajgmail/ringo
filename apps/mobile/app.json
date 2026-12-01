@@ -26,7 +26,8 @@
         "LSApplicationQueriesSchemes": [
           "tel"
         ],
-        "CFBundleDisplayName": "RingVo"
+        "CFBundleDisplayName": "RingVo",
+        "NSPhotoLibraryUsageDescription": "RingVo doesn't use your photo library. If a future feature lets you share a photo, RingVo will ask first and only read the photos you choose."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -220,7 +221,7 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "RingVo uses the microphone only while you hold the mic button, so you can say your request instead of typing it.",
+          "microphonePermission": "RingVo uses the microphone only after you tap the mic button, so you can say your request instead of typing it.",
           "speechRecognitionPermission": "RingVo turns what you say into text in the message box. Nothing is recorded or kept."
         }
       ]
