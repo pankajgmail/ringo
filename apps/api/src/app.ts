@@ -5,6 +5,7 @@ import websocket from "@fastify/websocket";
 import { ZodError } from "zod";
 import { env } from "./env.ts";
 import { requireUser, userFromToken } from "./lib/auth.ts";
+import { enforceModeration, touchLastSeen } from "./lib/blocking.ts";
 import { pool } from "./db/client.ts";
 import { meRoutes } from "./routes/me.ts";
 import { callRoutes } from "./routes/calls.ts";
@@ -75,6 +76,12 @@ export async function buildApp() {
   // App API: Cognito-authenticated.
   await app.register(async (api) => {
     api.addHook("preHandler", requireUser);
+    // Blocked users can only read and delete; everyone else's free text is screened before any route acts on it.
+    api.addHook("preHandler", async (req, reply) => {
+      if (reply.sent) return;
+      void touchLastSeen(req.user);
+      return enforceModeration(req, reply);
+    });
     await api.register(meRoutes);
     await api.register(callRoutes);
     await api.register(placesRoutes);
@@ -88,6 +95,7 @@ export async function buildApp() {
   app.get<{ Querystring: { token?: string; dev?: string } }>("/v1/live", { websocket: true }, async (socket, req) => {
     const user = await userFromToken(req.query.token, req.query.dev);
     if (!user) return socket.close(4401, "unauthorized");
+    if (user.blockedAt) return socket.close(4403, "account blocked");
     attach(user.id, socket);
     socket.send(JSON.stringify({ type: "hello" }));
   });

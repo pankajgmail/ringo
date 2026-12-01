@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useApi } from "@/api.ts";
 import { Button, Card, ErrorLine, Field, Icon, PageHeader, s, useToast } from "@/ui.tsx";
 import { c } from "@/theme.ts";
+import { MicButton } from "@/Dictate.tsx";
 
 const WORDS = ["", "Poor", "Fair", "Good", "Very good", "Excellent"];
 const MAX = 2000;
@@ -65,6 +66,7 @@ export default function FeedbackScreen() {
         <Card>
           <Text style={s.label}>What could be better? (optional)</Text>
           <Field label="Your comments" icon="msg" multiline value={comment} maxLength={MAX} onChangeText={setComment}
+            right={<MicButton value={comment} onChange={(v) => setComment(v.slice(0, MAX))} label="Say your comments" />}
             placeholder="Tell us what you liked, what didn't work, or what you'd like RingVo to do next" style={{ marginTop: 0 }} />
           <Text style={[s.meta, { textAlign: "right" }]}>{comment.length}/{MAX}</Text>
         </Card>

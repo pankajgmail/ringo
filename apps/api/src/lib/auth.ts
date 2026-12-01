@@ -6,6 +6,9 @@ import { env } from "../env.ts";
 
 export type User = typeof schema.users.$inferSelect;
 
+/** Admins are listed by email in ADMIN_EMAILS. The email comes from the verified Google/Apple sign-in. */
+export const isAdmin = (u: Pick<User, "email">) => env.ADMIN_EMAILS.includes(u.email.toLowerCase());
+
 declare module "fastify" {
   interface FastifyRequest {
     user: User;

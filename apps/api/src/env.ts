@@ -20,6 +20,9 @@ const Env = z
     RETELL_OUTBOUND_AGENT_ID: z.string().default(""),
     RETELL_BOOKING_AGENT_ID: z.string().default(""),
     RETELL_INBOUND_AGENT_ID: z.string().default(""),
+    /** Optional: pin the exact Retell voice used for each choice in Settings. */
+    RETELL_VOICE_MALE: z.string().default(""),
+    RETELL_VOICE_FEMALE: z.string().default(""),
     TWILIO_ACCOUNT_SID: z.string().default(""),
     TWILIO_AUTH_TOKEN: z.string().default(""),
     TWILIO_VERIFY_SERVICE_SID: z.string().default(""),

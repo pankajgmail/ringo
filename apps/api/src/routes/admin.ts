@@ -1,12 +1,13 @@
 import type { FastifyInstance } from "fastify";
-import { avg, count, desc, eq, sql } from "drizzle-orm";
+import { and, avg, count, desc, eq, ilike, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { AdminBlockSchema } from "@ringo/shared";
 import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
-import type { User } from "../lib/auth.ts";
+import { isAdmin } from "../lib/auth.ts";
 import { audit } from "../lib/audit.ts";
+import { blockUser, unblockUser } from "../lib/blocking.ts";
 
-/** Admins are listed by email in ADMIN_EMAILS. The email comes from the verified Google/Apple sign-in. */
-export const isAdmin = (u: User) => env.ADMIN_EMAILS.includes(u.email.toLowerCase());
+export { isAdmin };
 
 const UPCOMING = ["scheduled", "queued"] as const;
 const LIVE = ["dialing", "in_progress", "awaiting_user"] as const;
@@ -62,5 +63,49 @@ export async function adminRoutes(app: FastifyInstance) {
       },
       outcomes: { completed: st.completed ?? 0, upcoming: sum(UPCOMING), live: sum(LIVE), failed: st.failed ?? 0, cancelled: st.cancelled ?? 0 },
     };
+  });
+
+  /** Everyone signed up, newest activity first, with block status. Search matches name or email. */
+  app.get<{ Querystring: { q?: string; filter?: "active" | "blocked" | "all" } }>("/v1/admin/users", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    if (!isAdmin(req.user)) return reply.code(403).send({ error: "Admins only" });
+    const q = (req.query.q ?? "").trim().slice(0, 80);
+    const filter = req.query.filter ?? "active";
+    const outCount = db.select({ userId: schema.outCalls.userId, n: count().as("out_n") }).from(schema.outCalls).groupBy(schema.outCalls.userId).as("oc");
+    const where = and(
+      isNull(schema.users.deletedAt),
+      filter === "blocked" ? isNotNull(schema.users.blockedAt) : filter === "active" ? isNull(schema.users.blockedAt) : undefined,
+      q ? or(ilike(schema.users.name, `%${q.replace(/[%_\\]/g, "\\$&")}%`), ilike(schema.users.email, `%${q.replace(/[%_\\]/g, "\\$&")}%`)) : undefined,
+    );
+    const rows = await db.select({
+      id: schema.users.id, name: schema.users.name, email: schema.users.email, joinedAt: schema.users.createdAt, lastSeenAt: schema.users.lastSeenAt,
+      phoneVerified: sql<boolean>`${schema.users.phoneVerifiedAt} is not null`, outCalls: sql<number>`coalesce(${outCount.n}, 0)::int`,
+      blockedAt: schema.users.blockedAt, blockedReason: schema.users.blockedReason, blockedBy: schema.users.blockedBy, blockedExcerpt: schema.users.blockedExcerpt,
+    }).from(schema.users).leftJoin(outCount, eq(outCount.userId, schema.users.id)).where(where)
+      .orderBy(sql`${schema.users.blockedAt} desc nulls last`, sql`coalesce(${schema.users.lastSeenAt}, ${schema.users.createdAt}) desc`).limit(500);
+    const [counts] = await db.select({
+      active: sql<number>`count(*) filter (where ${schema.users.blockedAt} is null)::int`,
+      blocked: sql<number>`count(*) filter (where ${schema.users.blockedAt} is not null)::int`,
+    }).from(schema.users).where(isNull(schema.users.deletedAt));
+    return {
+      counts: { active: counts?.active ?? 0, blocked: counts?.blocked ?? 0 },
+      users: rows.map((u) => ({
+        ...u, isAdmin: env.ADMIN_EMAILS.includes(u.email.toLowerCase()),
+        joinedAt: u.joinedAt.toISOString(), lastSeenAt: u.lastSeenAt?.toISOString() ?? null, blockedAt: u.blockedAt?.toISOString() ?? null,
+      })),
+    };
+  });
+
+  /** Block or unblock a user. Blocking hangs up their live calls and cancels queued ones. Admins can't be blocked. */
+  app.post<{ Params: { id: string } }>("/v1/admin/users/:id/block", { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } }, async (req, reply) => {
+    if (!isAdmin(req.user)) return reply.code(403).send({ error: "Admins only" });
+    const { blocked } = AdminBlockSchema.parse(req.body);
+    const [target] = await db.select().from(schema.users).where(and(eq(schema.users.id, req.params.id), isNull(schema.users.deletedAt)));
+    if (!target) return reply.code(404).send({ error: "User not found" });
+    if (blocked && isAdmin(target)) return reply.code(400).send({ error: "Admins can't be blocked. Remove them from the admin list first." });
+    const by = req.user.email;
+    if (blocked) await blockUser(target, "Blocked by an admin", by);
+    else await unblockUser(target.id, by);
+    await audit(req.user.id, blocked ? "admin.block" : "admin.unblock", { userId: target.id });
+    return { ok: true, blocked };
   });
 }

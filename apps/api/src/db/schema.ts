@@ -3,7 +3,7 @@ import { boolean, customType, index, integer, jsonb, pgEnum, pgTable, text, time
 
 const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 import { ASK_ME, CARRIERS, CATEGORIES, IN_CALL_TYPES, OUTCOMES, OUT_CALL_STATUSES, PRIORITIES, STAGES } from "@ringo/shared";
-import type { InfoMode, Offer, TranscriptLine } from "@ringo/shared";
+import type { InfoMode, Offer, TranscriptLine, VoiceGender } from "@ringo/shared";
 
 
 export const carrierEnum = pgEnum("carrier", CARRIERS);
@@ -38,6 +38,8 @@ export const users = pgTable("users", {
   twilioNumberSid: text("twilio_number_sid"),
   /** "prompt" = ask in the app; "conference" = call the user's phone and connect them to the rep. */
   infoMode: text("info_mode").$type<InfoMode>().notNull().default("prompt"),
+  /** Assistant voice on this user's calls. Male matches the agents' default voice. */
+  voice: text("voice").$type<VoiceGender>().notNull().default("male"),
   /** Stripe billing. Status mirrors the Stripe subscription (active, trialing, past_due, canceled…), kept fresh by webhook. */
   stripeCustomerId: text("stripe_customer_id").unique(),
   subscriptionId: text("subscription_id"),
@@ -54,6 +56,16 @@ export const users = pgTable("users", {
   forwardingActive: boolean("forwarding_active").notNull().default(false),
   monthlyBudgetCents: integer("monthly_budget_cents").notNull().default(2000),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  /** Blocked by moderation or an admin: no calls, no changes, nothing but reading their own data and deleting the account. */
+  blockedAt: timestamp("blocked_at", { withTimezone: true }),
+  /** Why, for the dashboard, e.g. "Threatening language in call request". */
+  blockedReason: text("blocked_reason"),
+  /** The text that triggered an automatic block (first 200 characters), so an admin can judge it. */
+  blockedExcerpt: text("blocked_excerpt"),
+  /** "auto" for the moderation filter, else the admin's email. */
+  blockedBy: text("blocked_by"),
+  /** Last authenticated request, for "active users" on the dashboard. Written at most every few minutes. */
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
   ...timestamps,
 });
 

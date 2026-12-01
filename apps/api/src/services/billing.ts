@@ -5,7 +5,7 @@ import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";
 import type { User } from "../lib/auth.ts";
-import { isAdmin } from "../routes/admin.ts";
+import { isAdmin } from "../lib/auth.ts";
 
 // Subscriptions with Stripe Checkout (hosted payment page) and the Customer Portal (change card, cancel).
 // Card details never touch Ringo. The plan is created inline (price_data), so there's nothing to set up in the

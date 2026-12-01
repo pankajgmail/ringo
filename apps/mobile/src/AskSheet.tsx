@@ -4,6 +4,7 @@ import { useLive } from "./live.tsx";
 import { useApi } from "./api.ts";
 import { Button, ErrorLine, Field, Icon, s } from "./ui.tsx";
 import { c, space } from "./theme.ts";
+import { MicButton } from "./Dictate.tsx";
 
 const secondsLeft = (iso: string) => Math.max(0, Math.round((new Date(iso).getTime() - Date.now()) / 1000));
 const fmtLeft = (n: number) => (n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}` : `${n}s`);
@@ -67,7 +68,7 @@ export function AskSheet() {
             <>
               {ask.kind === "code"
                 ? <Field label="Code from your text messages" icon="hash" value={text} onChangeText={setText} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="sms-otp" autoFocus />
-                : <Field label="Your answer" icon="msg" value={text} onChangeText={setText} autoCapitalize="none" autoCorrect={false} autoComplete="off" autoFocus />}
+                : <Field label="Your answer" icon="msg" value={text} onChangeText={setText} right={<MicButton value={text} onChange={setText} label="Say your answer" />} autoCapitalize="none" autoCorrect={false} autoComplete="off" autoFocus />}
               <Text style={s.meta}>RingVo passes this to the rep and doesn't keep it.</Text>
               <Button title="Send" icon="check" onPress={() => send("reply")} disabled={!text.trim() || expired} busy={busy} />
               <Button title="Call me in instead" icon="phone" kind="secondary" onPress={() => send("takeover")} disabled={busy || expired} />

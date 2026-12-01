@@ -8,6 +8,7 @@ import { publish, push } from "../services/live.ts";
 import { toOutCall } from "../services/serialize.ts";
 import { today } from "../lib/tz.ts";
 import { boss, enqueueCall, QUEUE, type PlaceCallJob } from "./queue.ts";
+import { voiceOverride } from "../services/voices.ts";
 
 const LIVE: (typeof schema.outCalls.$inferSelect.status)[] = ["dialing", "in_progress", "awaiting_user"];
 const MAX_DIAL_ATTEMPTS = 3;
@@ -26,6 +27,7 @@ export async function placeCall(outCallId: string) {
   if (!call || !["scheduled", "queued"].includes(call.status)) return; // cancelled or already handled
   const [user] = await db.select().from(schema.users).where(eq(schema.users.id, call.userId));
   if (!user || user.deletedAt) return;
+  if (user.blockedAt) return finish(call.id, user.id, { status: "cancelled", outcome: "cancelled", summary: "Cancelled: your account is blocked." });
 
   const [{ live } = { live: 0 }] = await db
     .select({ live: sql<number>`count(*)::int` })
@@ -57,6 +59,7 @@ export async function placeCall(outCallId: string) {
       from_number: from,
       to_number: call.number,
       override_agent_id: agentId,
+      ...(await voiceOverride(user.voice)),
       idempotency_key: `${call.id}_${attempt}`, // Retell only allows [A-Za-z0-9_-]
       metadata: { outCallId: call.id, userId: user.id },
       retell_llm_dynamic_variables: {

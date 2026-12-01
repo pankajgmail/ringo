@@ -10,6 +10,7 @@ import { fmtDay, fmtTime, parseLocal, today, zoned } from "../lib/tz.ts";
 import { isOnline, publish, push } from "../services/live.ts";
 import { forgetMessages, questionText, sendText, textConfigured } from "../services/messaging.ts";
 import { toOutCall } from "../services/serialize.ts";
+import { voiceOverride } from "../services/voices.ts";
 
 // Retell → Ringo. Every request is signed (x-retell-signature) over the raw body.
 //   POST /retell/webhook   call lifecycle events
@@ -129,6 +130,7 @@ export async function retellRoutes(app: FastifyInstance) {
       call_inbound: {
         dynamic_variables: { user_name: user.name || "the person you called", caller_number: call_inbound.from_number },
         metadata: { userId: user.id },
+        ...(await voiceOverride(user.voice)),
       },
     };
   });

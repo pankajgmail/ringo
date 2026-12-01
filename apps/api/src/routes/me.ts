@@ -6,7 +6,7 @@ import { db, schema } from "../db/client.ts";
 import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";
 import { deleteAccount } from "../lib/delete-account.ts";
-import { isAdmin } from "./admin.ts";
+import { isAdmin } from "../lib/auth.ts";
 import { calendarConfigured } from "../services/calendar.ts";
 import { messagingInfo } from "../services/messaging.ts";
 import { NumberError, numbersConfigured, provisionNumber } from "../services/numbers.ts";
@@ -17,9 +17,9 @@ export async function meRoutes(app: FastifyInstance) {
   app.get("/v1/me", async (req) => {
     const u = req.user;
     return {
-      id: u.id, name: u.name, email: u.email, phone: u.phone, phoneVerified: !!u.phoneVerifiedAt, address: u.address, zip: u.zip, isAdmin: isAdmin(u),
+      id: u.id, name: u.name, email: u.email, blocked: !!u.blockedAt, phone: u.phone, phoneVerified: !!u.phoneVerifiedAt, address: u.address, zip: u.zip, isAdmin: isAdmin(u),
       carrier: u.carrier, timezone: u.timezone, ringoNumber: u.ringoNumber, forwardingActive: u.forwardingActive,
-      monthlyBudgetCents: u.monthlyBudgetCents, numbersAvailable: numbersConfigured(), infoMode: u.infoMode,
+      monthlyBudgetCents: u.monthlyBudgetCents, numbersAvailable: numbersConfigured(), infoMode: u.infoMode, voice: u.voice,
       messaging: messagingInfo(),
       calendar: { available: calendarConfigured(), connected: !!u.googleRefreshToken, email: u.googleCalendarEmail, check: u.calendarCheck, save: u.calendarSave },
       forwarding: u.ringoNumber ? forwardingCodes(u.carrier, u.ringoNumber) : null,

@@ -79,13 +79,13 @@ export function Button({ title, onPress, kind = "primary", icon, disabled, busy,
 
 /** Square icon button (gear, back, copy, trash…). */
 export function IconBtn({ icon, label, onPress, variant = "default", size = 40, dot, disabled }: {
-  icon: IconName; label: string; onPress: () => void; variant?: "default" | "ghost" | "grad"; size?: number; dot?: boolean; disabled?: boolean;
+  icon: IconName; label: string; onPress: () => void; variant?: "default" | "ghost" | "grad" | "danger"; size?: number; dot?: boolean; disabled?: boolean;
 }) {
-  const color = variant === "grad" ? "#fff" : variant === "ghost" ? c.muted : c.text;
+  const color = variant === "grad" ? "#fff" : variant === "ghost" ? c.muted : variant === "danger" ? c.bad : c.text;
   const box: ViewStyle = { width: size, height: size, borderRadius: size > 36 ? 12 : 10, alignItems: "center", justifyContent: "center" };
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}
-      style={({ pressed }) => [box, variant === "default" && { backgroundColor: c.card, borderWidth: 1, borderColor: c.border }, pressed && { backgroundColor: c.card2 }, disabled && { opacity: 0.5 }, { overflow: "hidden" }]}>
+      style={({ pressed }) => [box, variant === "default" && { backgroundColor: c.card, borderWidth: 1, borderColor: c.border }, variant === "danger" && { backgroundColor: c.badSoft, borderWidth: 1, borderColor: c.bad }, pressed && { backgroundColor: c.card2 }, disabled && { opacity: 0.5 }, { overflow: "hidden" }]}>
       {variant === "grad" ? <Grad style={[box, { position: "absolute" }]} /> : null}
       <Icon name={icon} size={size > 36 ? 20 : 16} color={color} />
       {dot ? <View style={{ position: "absolute", top: 7, right: 7, width: 8, height: 8, borderRadius: 4, backgroundColor: c.amber, borderWidth: 2, borderColor: c.card }} /> : null}
@@ -95,13 +95,14 @@ export function IconBtn({ icon, label, onPress, variant = "default", size = 40, 
 
 // ---------- Inputs ----------
 
-/** Text field with a leading icon (label is read by screen readers, shown as placeholder). */
-export function Field({ label, icon, error, style, ...props }: TextInputProps & { label: string; icon?: IconName; error?: string; style?: ViewStyle }) {
+/** Text field with a leading icon (label is read by screen readers, shown as placeholder). `right` sits inside the box, e.g. a mic button. */
+export function Field({ label, icon, error, style, right, ...props }: TextInputProps & { label: string; icon?: IconName; error?: string; style?: ViewStyle; right?: ReactNode }) {
   return (
     <View style={[{ marginTop: space(2) }, style]}>
       {icon ? <View style={{ position: "absolute", left: 12, top: 13, zIndex: 1 }}><Icon name={icon} size={18} color={c.muted} /></View> : null}
       <TextInput accessibilityLabel={label} placeholder={props.placeholder ?? label} placeholderTextColor={c.muted}
-        style={[s.input, !icon && { paddingLeft: 12 }, props.multiline && { minHeight: 64, textAlignVertical: "top" }, error ? { borderColor: c.bad } : null]} {...props} />
+        style={[s.input, !icon && { paddingLeft: 12 }, right ? { paddingRight: 48 } : null, props.multiline && { minHeight: 64, textAlignVertical: "top" }, error ? { borderColor: c.bad } : null]} {...props} />
+      {right ? <View style={{ position: "absolute", right: 6, top: 6, zIndex: 1 }}>{right}</View> : null}
       {error ? <Text style={{ color: c.bad, fontSize: 13, marginTop: 4 }} accessibilityLiveRegion="polite">{error}</Text> : null}
     </View>
   );

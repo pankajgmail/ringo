@@ -17,6 +17,9 @@ export type AskMe = (typeof ASK_ME)[number];
  */
 export const INFO_MODES = ["prompt", "sms", "whatsapp", "conference"] as const;
 export type InfoMode = (typeof INFO_MODES)[number];
+/** The assistant's voice on every call it makes or answers for the user. */
+export const VOICES = ["male", "female"] as const;
+export type VoiceGender = (typeof VOICES)[number];
 /** Modes where the question goes out as a text message. */
 export const TEXT_MODES = ["sms", "whatsapp"] as const;
 export type TextMode = (typeof TEXT_MODES)[number];

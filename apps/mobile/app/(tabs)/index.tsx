@@ -12,6 +12,7 @@ import { HistoryRow, LiveCard, SchedRow, isLive } from "@/CallCards.tsx";
 import { CATEGORY, OUTCOME, PRIORITY, TEMPLATES, type Template } from "@/labels.ts";
 import { daysUntil, fmtPhone, fmtSched, localDate, toE164 } from "@/format.ts";
 import { c } from "@/theme.ts";
+import { MicButton } from "@/Dictate.tsx";
 
 
 /** Same rule as the prototype: bookings get urgent as the date nears; service changes beat billing questions. */
@@ -259,7 +260,7 @@ export default function OutCall() {
           </View>
         ) : null}
 
-        <Field label={cat.placeholder} icon="target" value={goal} onChangeText={setGoal} multiline />
+        <Field label={cat.placeholder} icon="target" value={goal} onChangeText={setGoal} multiline right={<MicButton value={goal} onChange={setGoal} label="Say what you need" />} />
         <View style={[s.row, { marginTop: 8 }]}>
           {cat.quick.map(([label, text]) => (
             <Pressable key={label} onPress={() => setGoal(text)} accessibilityRole="button" accessibilityLabel={`Use: ${label}`}
@@ -313,7 +314,7 @@ export default function OutCall() {
         </Pressable>
         {more ? (
           <>
-            <Field label={category === "reservation" ? "Limits, e.g. any time 7–8:30 PM is OK" : "Limits, e.g. accept a credit of $20 or more"} icon="shield" value={limits} onChangeText={setLimits} multiline />
+            <Field label={category === "reservation" ? "Limits, e.g. any time 7–8:30 PM is OK" : "Limits, e.g. accept a credit of $20 or more"} icon="shield" value={limits} onChangeText={setLimits} multiline right={<MicButton value={limits} onChange={setLimits} label="Say your limits" />} />
             <StepLabel>If they offer something else</StepLabel>
             <Seg<AskMe> label="If they offer something else" value={askMe} onChange={setAskMe}
               options={[{ value: "ask", label: "Ask me", icon: "msg" }, { value: "decline", label: "Skip", icon: "skip" }, { value: "end", label: "Hang up", icon: "phone-off" }]} />

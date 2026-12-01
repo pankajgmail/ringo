@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ASK_ME, CARRIERS, INFO_MODES, CATEGORIES, IN_CALL_TYPES, OUTCOMES, OUT_CALL_STATUSES, PRIORITIES, STAGES } from "./domain.ts";
+import { ASK_ME, CARRIERS, INFO_MODES, VOICES, CATEGORIES, IN_CALL_TYPES, OUTCOMES, OUT_CALL_STATUSES, PRIORITIES, STAGES } from "./domain.ts";
 
 // Request/response contracts. The API validates with these; the app reuses them for forms and typing.
 
@@ -25,6 +25,8 @@ export const PreferencesSchema = z.object({
   calendarCheck: z.boolean().optional(),
   /** Save confirmed bookings and appointments to the connected Google Calendar. */
   calendarSave: z.boolean().optional(),
+  /** Male or female voice for the assistant, on calls it places and calls it answers. */
+  voice: z.enum(VOICES).optional(),
 });
 export type Preferences = z.infer<typeof PreferencesSchema>;
 
@@ -135,3 +137,6 @@ export const PhoneVerifyStartSchema = z.object({ phone: e164 });
 export const PhoneVerifyCheckSchema = z.object({ phone: e164, code: z.string().regex(/^\d{4,10}$/) });
 
 export const PushTokenSchema = z.object({ token: z.string().min(10), platform: z.enum(["ios", "android", "web"]) });
+
+/** Admin dashboard: block or unblock a user. */
+export const AdminBlockSchema = z.object({ blocked: z.boolean() });

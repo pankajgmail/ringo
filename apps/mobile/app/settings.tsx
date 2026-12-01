@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi, type Billing } from "@/api.ts";
 import { useAuth } from "@/auth.tsx";
 import { Acc, Button, Choice, ErrorBox, Field, Icon, IconBtn, Initials, Loading, Meta, MetaText, PageHeader, Pill, Seg, s, useAccordion, useToast } from "@/ui.tsx";
-import type { InfoMode } from "@ringo/shared";
+import type { InfoMode, VoiceGender } from "@ringo/shared";
 import { fmtPhone, toE164 } from "@/format.ts";
 import { config } from "@/config.ts";
 import Constants from "expo-constants";
@@ -115,6 +115,12 @@ export default function Settings() {
   const disconnectCal = useMutation({
     mutationFn: api.disconnectCalendar,
     onSuccess: () => { toast("check", "Google Calendar disconnected"); qc.invalidateQueries({ queryKey: ["me"] }); },
+  });
+  const voice = useMutation({
+    mutationFn: (v: VoiceGender) => api.setPrefs({ voice: v }),
+    onMutate: (v) => qc.setQueryData(["me"], (old: typeof me.data) => (old ? { ...old, voice: v } : old)),
+    onSuccess: (_r, v) => toast("check", v === "female" ? "Your assistant will use a female voice" : "Your assistant will use a male voice"),
+    onError: () => qc.invalidateQueries({ queryKey: ["me"] }),
   });
   const calPref = useMutation({
     mutationFn: (p: { calendarCheck?: boolean; calendarSave?: boolean }) => api.setPrefs(p),
@@ -302,6 +308,11 @@ export default function Settings() {
                 <Icon name="right" size={16} color={c.muted} />
               </Pressable>
             )}
+            <Text style={[s.label, { marginTop: 4, marginBottom: 6 }]}>Assistant voice</Text>
+            <Seg<VoiceGender> label="Assistant voice" value={d?.voice ?? "male"} onChange={(v) => voice.mutate(v)}
+              options={[{ value: "male", label: "Male", icon: "user" }, { value: "female", label: "Female", icon: "user" }]} />
+            <Text style={[s.meta, { marginTop: 6 }]}>The voice RingVo uses when it answers calls on this number and when it calls businesses for you. Takes effect on the next call.</Text>
+            {voice.error ? <ErrorBox error={voice.error} /> : null}
           </Acc>
 
           <Acc icon="gear" title="Account" sub={d?.email} {...section("account")}>

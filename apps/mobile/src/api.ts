@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import type { Answer, Feedback, InCall, InfoMode, OutCall, OutCallInput, Profile, TranscriptLine, forwardingCodes } from "@ringo/shared";
+import type { Answer, Feedback, InCall, InfoMode, OutCall, VoiceGender, OutCallInput, Profile, TranscriptLine, forwardingCodes } from "@ringo/shared";
 import { config, devAuth } from "./config.ts";
 import { useAuth } from "./auth.tsx";
 
@@ -10,7 +10,7 @@ export class ApiError extends Error {
 }
 
 export type Me = Profile & {
-  id: string; isAdmin: boolean; numbersAvailable: boolean; phoneVerified: boolean; ringoNumber: string | null; forwardingActive: boolean; monthlyBudgetCents: number; infoMode: InfoMode;
+  id: string; isAdmin: boolean; blocked: boolean; numbersAvailable: boolean; phoneVerified: boolean; ringoNumber: string | null; forwardingActive: boolean; monthlyBudgetCents: number; infoMode: InfoMode; voice: VoiceGender;
   messaging: { sms: boolean; whatsapp: boolean; whatsappNumber: string | null; whatsappJoin: string | null };
   calendar: { available: boolean; connected: boolean; email: string | null; check: boolean; save: boolean };
   forwarding: ReturnType<typeof forwardingCodes> | null;
@@ -24,9 +24,15 @@ export type AdminStats = {
   outcomes: { completed: number; upcoming: number; live: number; failed: number; cancelled: number };
 };
 
+export type AdminUser = {
+  id: string; name: string; email: string; joinedAt: string; lastSeenAt: string | null; phoneVerified: boolean; outCalls: number; isAdmin: boolean;
+  blockedAt: string | null; blockedReason: string | null; blockedBy: string | null; blockedExcerpt: string | null;
+};
+export type AdminUsers = { counts: { active: number; blocked: number }; users: AdminUser[] };
+
 /** Business search result. kind "service" = a national brand's customer-service line. */
 export type Savings = { savedCents: number; monthSavedCents: number; holdSec: number; talkSec: number; done: number; inCalls: number };
-export type Prefs = { infoMode?: InfoMode; calendarCheck?: boolean; calendarSave?: boolean };
+export type Prefs = { infoMode?: InfoMode; calendarCheck?: boolean; calendarSave?: boolean; voice?: VoiceGender };
 
 export type Billing = {
   available: boolean; subscribed: boolean; status: string | null; renewsAt: string | null; cancelAtPeriodEnd: boolean;
@@ -34,6 +40,10 @@ export type Billing = {
 };
 
 export type PlaceHit = { id: string; name: string; number: string; address: string; kind: "service" | "place"; providerId?: string; openNow?: boolean };
+
+/** Called when any request comes back "account_blocked", so the app can switch to the blocked screen at once. */
+let blockedListener: (() => void) | null = null;
+export const onBlocked = (fn: (() => void) | null) => { blockedListener = fn; };
 
 export function useApi() {
   const { getToken, signOut } = useAuth();
@@ -50,6 +60,10 @@ export function useApi() {
       res = await fetch(`${config.apiUrl}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch {
       throw new ApiError(0, "Can't reach RingVo. Check your connection.");
+    }
+    if (res.status === 403 && blockedListener) {
+      const d = await res.clone().json().catch(() => null) as { code?: string; error?: string } | null;
+      if (d?.code === "account_blocked") { blockedListener(); throw new ApiError(403, d.error ?? "Your account is blocked"); }
     }
     if (res.status === 401) {
       await signOut();
@@ -91,6 +105,8 @@ export function useApi() {
       req<{ configured: boolean; results: PlaceHit[] }>("GET", `/v1/places?q=${encodeURIComponent(q)}${near ? `&near=${encodeURIComponent(near)}` : ""}`),
     inCalls: () => req<InCall[]>("GET", "/v1/in-calls"),
     adminStats: () => req<AdminStats>("GET", "/v1/admin/stats"),
+    adminUsers: (filter: "active" | "blocked" | "all", q = "") => req<AdminUsers>("GET", `/v1/admin/users?filter=${filter}${q ? `&q=${encodeURIComponent(q)}` : ""}`),
+    adminBlock: (id: string, blocked: boolean) => req<{ ok: true; blocked: boolean }>("POST", `/v1/admin/users/${id}/block`, { blocked }),
     registerPush: (token: string, platform: "ios" | "android" | "web") => req("POST", "/v1/push-tokens", { token, platform }),
   };
 }

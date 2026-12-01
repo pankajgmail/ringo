@@ -1,7 +1,8 @@
-import { RefreshControl, ScrollView, Text, View } from "react-native";
-import { useQuery } from "@tanstack/react-query";
-import { useApi, type AdminStats } from "@/api.ts";
-import { Card, Empty, ErrorBox, Icon, Loading, PageHeader, Pill, Stat, Stats, s } from "@/ui.tsx";
+import { useEffect, useState } from "react";
+import { Alert, Platform, RefreshControl, ScrollView, Text, View } from "react-native";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useApi, type AdminStats, type AdminUser } from "@/api.ts";
+import { Button, Card, Empty, ErrorBox, Field, Icon, Loading, PageHeader, Pill, Seg, Stat, Stats, s, useToast } from "@/ui.tsx";
 import { c } from "@/theme.ts";
 
 // Series colors, checked for color-blind separation and contrast on the dark card (#151a2b).
@@ -9,6 +10,92 @@ const OUT = "#7c6cf6";
 const IN = "#d97706";
 
 const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
+const fmtAgo = (iso: string | null) => {
+  if (!iso) return "never";
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 2) return "just now";
+  if (m < 60) return `${m} min ago`;
+  if (m < 48 * 60) return `${Math.round(m / 60)} h ago`;
+  return `${Math.round(m / 1440)} days ago`;
+};
+
+function confirm(title: string, msg: string, ok: string) {
+  if (Platform.OS === "web") return Promise.resolve(window.confirm(`${title}\n\n${msg}`));
+  return new Promise<boolean>((res) => Alert.alert(title, msg, [{ text: "Cancel", style: "cancel", onPress: () => res(false) }, { text: ok, style: "destructive", onPress: () => res(true) }]));
+}
+
+type Filter = "active" | "blocked" | "all";
+
+/** One user with a Block / Unblock button. Blocked users show why, what they wrote and who blocked them. */
+function ManagedUser({ u }: { u: AdminUser }) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const toast = useToast();
+  const blocked = !!u.blockedAt;
+  const m = useMutation({
+    mutationFn: () => api.adminBlock(u.id, !blocked),
+    onSuccess: (r) => { toast(r.blocked ? "ban" : "check-circle", r.blocked ? `Blocked ${u.email}` : `Unblocked ${u.email}`); void qc.invalidateQueries({ queryKey: ["admin-users"] }); },
+  });
+  const ask = async () => {
+    const ok = blocked
+      ? await confirm("Unblock this user?", `${u.email} will be able to use RingVo again.`, "Unblock")
+      : await confirm("Block this user?", `${u.email} won't be able to place calls or change anything, and their scheduled calls will be cancelled.`, "Block");
+    if (ok) m.mutate();
+  };
+  return (
+    <View style={[s.item, { gap: 4, marginBottom: 6 }, blocked ? { borderColor: c.bad } : null]}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Text style={{ color: c.text, fontWeight: "700", flex: 1 }} numberOfLines={1}>{u.name || "No name yet"}</Text>
+        {u.isAdmin ? <Pill text="Admin" icon="shield" color={c.primaryText} bg={c.primarySoft} />
+          : blocked ? <Pill text="Blocked" icon="ban" color={c.bad} bg={c.badSoft} />
+          : <Pill text="Active" icon="check-circle" color={c.ok} bg={c.okSoft} />}
+      </View>
+      <Text selectable style={s.meta} numberOfLines={1}>{u.email}</Text>
+      <Text style={s.meta}>Joined {fmtDate(u.joinedAt)} · seen {fmtAgo(u.lastSeenAt)} · {u.outCalls} calls{u.phoneVerified ? "" : " · phone not verified"}</Text>
+      {blocked ? (
+        <View style={{ gap: 2, marginTop: 2 }}>
+          <Text style={{ color: c.bad, fontSize: 13, fontWeight: "700" }}>{u.blockedReason ?? "Blocked"}</Text>
+          {u.blockedExcerpt ? <Text selectable style={[s.meta, { fontStyle: "italic" }]} numberOfLines={3}>“{u.blockedExcerpt}”</Text> : null}
+          <Text style={s.meta}>{u.blockedBy === "auto" ? "Blocked automatically" : `Blocked by ${u.blockedBy}`} · {fmtAgo(u.blockedAt)}</Text>
+        </View>
+      ) : null}
+      {u.isAdmin ? null : (
+        <View style={{ marginTop: 4 }}>
+          <Button slim title={blocked ? "Unblock" : "Block"} icon={blocked ? "check-circle" : "ban"} kind={blocked ? "secondary" : "danger"} busy={m.isPending} onPress={ask} />
+        </View>
+      )}
+      {m.error ? <ErrorBox error={m.error} /> : null}
+    </View>
+  );
+}
+
+/** Users list for the admin: active / blocked / all, with search. */
+function UsersCard() {
+  const api = useApi();
+  const [filter, setFilter] = useState<Filter>("active");
+  const [text, setText] = useState("");
+  const [q, setQ] = useState("");
+  useEffect(() => { const t = setTimeout(() => setQ(text.trim()), 300); return () => clearTimeout(t); }, [text]);
+  const users = useQuery({ queryKey: ["admin-users", filter, q], queryFn: () => api.adminUsers(filter, q), placeholderData: (p) => p });
+  const n = users.data?.counts;
+  return (
+    <Card>
+      <Text style={s.h}>Users</Text>
+      <Text style={s.meta}>{n ? `${n.active} active · ${n.blocked} blocked` : "Block or unblock anyone who isn't an admin"}</Text>
+      <View style={{ gap: 8, marginTop: 8 }}>
+        <Seg label="Show" value={filter} onChange={setFilter}
+          options={[{ value: "active", label: "Active" }, { value: "blocked", label: "Blocked" }, { value: "all", label: "All" }]} />
+        <Field label="Search" icon="users" placeholder="Name or email" value={text} onChangeText={setText} autoCapitalize="none" autoCorrect={false} />
+      </View>
+      <View style={{ marginTop: 8 }}>
+        {users.isLoading ? <Loading /> : users.error ? <ErrorBox error={users.error} onRetry={users.refetch} />
+          : users.data?.users.length ? users.data.users.map((u) => <ManagedUser key={u.id} u={u} />)
+          : <Empty text={q ? "No users match" : filter === "blocked" ? "No blocked users" : "No users yet"} icon="users" />}
+      </View>
+    </Card>
+  );
+}
+
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 
 /** Out vs in as one 100% bar. Each part is labelled with its name, share and count, so color isn't the only cue. */
@@ -72,19 +159,6 @@ function OutcomeBars({ o }: { o: AdminStats["outcomes"] }) {
   );
 }
 
-function UserRow({ u }: { u: AdminStats["users"][number] }) {
-  return (
-    <View style={[s.item, { gap: 4, marginBottom: 6 }]}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Text style={{ color: c.text, fontWeight: "700", flex: 1 }} numberOfLines={1}>{u.name || "No name yet"}</Text>
-        {u.phoneVerified ? <Pill text="Verified" icon="check-circle" color={c.ok} bg={c.okSoft} /> : <Pill text="Not verified" icon="alert" color={c.warn} bg={c.warnSoft} />}
-      </View>
-      <Text selectable style={s.meta} numberOfLines={1}>{u.email}</Text>
-      <Text style={s.meta}>Joined {fmtDate(u.joinedAt)} · {u.outCalls} out · {u.inCalls} in</Text>
-    </View>
-  );
-}
-
 /** Star counts as one-hue bars (amounts on a shared scale), then the newest comments. */
 function FeedbackCard({ f }: { f: AdminStats["feedback"] }) {
   const max = Math.max(1, ...f.stars);
@@ -124,13 +198,14 @@ function FeedbackCard({ f }: { f: AdminStats["feedback"] }) {
 
 export default function Admin() {
   const api = useApi();
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin-stats"], queryFn: api.adminStats });
   const d = q.data;
   return (
     <View style={s.screen}>
-      <PageHeader title="Dashboard" sub="Sign-ups and calls across all users" />
+      <PageHeader title="Dashboard" sub="Sign-ups, calls and user access" />
       {q.isLoading ? <Loading /> : q.error ? <View style={s.scroll}><ErrorBox error={q.error} onRetry={q.refetch} /></View> : d ? (
-        <ScrollView contentContainerStyle={s.scroll} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); }} tintColor={c.primary} />}>
+        <ScrollView contentContainerStyle={s.scroll} refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { q.refetch(); void qc.invalidateQueries({ queryKey: ["admin-users"] }); }} tintColor={c.primary} />}>
           <Stats>
             <Stat icon="users" value={d.signups.total} label="Signed up" />
             <Stat icon="sparkles" value={d.signups.last7d} label="Last 7 days" />
@@ -151,13 +226,7 @@ export default function Admin() {
 
           <FeedbackCard f={d.feedback} />
 
-          <Card>
-            <Text style={s.h}>Who signed up</Text>
-            <Text style={s.meta}>{d.users.length < d.signups.total ? `Newest ${d.users.length} of ${d.signups.total}` : "Newest first"}</Text>
-            <View style={{ marginTop: 6 }}>
-              {d.users.length ? d.users.map((u) => <UserRow key={u.id} u={u} />) : <Empty text="No users yet" icon="users" />}
-            </View>
-          </Card>
+          <UsersCard />
         </ScrollView>
       ) : null}
     </View>
