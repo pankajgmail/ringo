@@ -1,5 +1,5 @@
 // Free-text moderation. Anything a user types (call goals, limits, names, replies, feedback, profile, search)
-// is checked here before RingVo acts on it. A hit means: no call is made and the account is blocked.
+// is checked here before HoldMeNot acts on it. A hit means: no call is made and the account is blocked.
 //
 // Deliberately local and deterministic: no third-party API sees the text, there's no added latency or cost, and
 // an admin can always see why someone was blocked. Words that are only mildly rude (damn, hell, crap) are allowed,

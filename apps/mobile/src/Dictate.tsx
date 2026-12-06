@@ -12,7 +12,7 @@ const available = () => {
 
 /**
  * Mic button for free-text boxes. Tap to talk, tap again (or pause) to stop. What you say is added to the text
- * that's already there, live as you speak. Speech is turned into text by the phone (or browser); RingVo never
+ * that's already there, live as you speak. Speech is turned into text by the phone (or browser); HoldMeNot never
  * receives audio, and the text goes through the same checks as typed text when you send it.
  */
 export function MicButton({ value, onChange, label = "Speak instead of typing" }: { value: string; onChange: (v: string) => void; label?: string }) {

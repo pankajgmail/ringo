@@ -1,4 +1,4 @@
-// Builds the multi-page RingVo site: src/pages/*.html + the shared layout -> public/<page>/index.html.
+// Builds the multi-page HoldMeNot site: src/pages/*.html + the shared layout -> public/<page>/index.html.
 //   node apps/site/build.mjs
 // Each page file starts with one JSON comment line: <!-- {"title":"…","desc":"…","path":"/faq/"} -->
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
@@ -32,12 +32,12 @@ const NAV = [
 const APPLE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M16.37 12.7c-.02-2.3 1.88-3.4 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.15-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.24-2.54 1.26-2.6-.03-.01-2.42-.93-2.47-3.71zM14.08 5.94c.64-.78 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.39-.59.68-1.11 1.78-.97 2.83 1.02.08 2.07-.52 2.71-1.3z"/></svg>';
 const PLAY = '<svg viewBox="0 0 40 44" width="26" height="28" aria-hidden="true"><path fill="#34d399" d="M2 2v40l21-20z"/><path fill="#60a5fa" d="M2 42l21-20 6 6z"/><path fill="#fbbf24" d="M2 2l27 14-6 6z"/><path fill="#f87171" d="M29 16l9 5c2 1 2 1 0 2l-9 5-6-6z"/></svg>';
 const STORES = `<div class="stores">
-  <a class="store" href="https://apps.apple.com/us/app/id6838868291" rel="noopener" aria-label="Download RingVo on the App Store">${APPLE}<span><small>Download on the</small><b>App Store</b></span></a>
-  <a class="store" href="https://play.google.com/store/apps/details?id=app.ringo.mobile" rel="noopener" aria-label="Get RingVo on Google Play">${PLAY}<span><small>Get it on</small><b>Google Play</b></span></a>
+  <a class="store" href="https://apps.apple.com/us/app/id6838868291" rel="noopener" aria-label="Download HoldMeNot on the App Store">${APPLE}<span><small>Download on the</small><b>App Store</b></span></a>
+  <a class="store" href="https://play.google.com/store/apps/details?id=app.ringo.mobile" rel="noopener" aria-label="Get HoldMeNot on Google Play">${PLAY}<span><small>Get it on</small><b>Google Play</b></span></a>
 </div>`;
 const CTA = `<section class="cta"><div class="wrap center reveal">
   <img src="/media/icon.svg" alt="" width="72" height="72" loading="lazy">
-  <h2>Let <span class="grad">RingVo</span> get it.</h2>
+  <h2>Let <span class="grad">HoldMeNot</span> get it.</h2>
   <p>Your next hold queue is somebody else's problem.</p>
   ${STORES}
   <p class="fine">5 calls free, no card needed · Then $9.99/month · US only</p>
@@ -62,7 +62,7 @@ const layout = (m, body) => {
 <link rel="canonical" href="${url}">
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="RingVo">
+<meta property="og:site_name" content="HoldMeNot">
 <meta property="og:title" content="${m.og ?? m.title}">
 <meta property="og:description" content="${m.desc}">
 <meta property="og:image" content="${ORIGIN}/media/og.png">
@@ -76,7 +76,7 @@ ${m.head ?? ""}<script type="speculationrules">{"prerender":[{"where":{"and":[{"
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="wrap navin">
-    <a href="/" class="brand" aria-label="RingVo home"><img src="/media/icon.svg" alt="" width="32" height="32"><span>RingVo</span></a>
+    <a href="/" class="brand" aria-label="HoldMeNot home"><img src="/media/icon.svg" alt="" width="32" height="32"><span>HoldMeNot</span></a>
     <nav class="topnav" aria-label="Main">${top}</nav>
     <a class="btn sm" href="/#get">Get the app</a>
   </div>
@@ -87,7 +87,7 @@ ${m.noCta ? "" : CTA}
 </main>
 <footer class="foot">
   <div class="wrap footin">
-    <div class="brand"><img src="/media/icon.svg" alt="" width="26" height="26" loading="lazy"><span>RingVo</span></div>
+    <div class="brand"><img src="/media/icon.svg" alt="" width="26" height="26" loading="lazy"><span>HoldMeNot</span></div>
     <nav aria-label="Footer">
       <a href="/privacy/">Privacy</a>
       <a href="/privacy.html">Privacy Policy</a>
@@ -95,7 +95,7 @@ ${m.noCta ? "" : CTA}
       <a href="mailto:ringvo.support@gmail.com">Support</a>
       <a href="https://dhab8f4nxogwy.cloudfront.net">Web app</a>
     </nav>
-    <p>© <span id="yr">2026</span> RingVo. RingVo is an AI assistant and always identifies itself as one. Apple and the App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</p>
+    <p>© <span id="yr">2026</span> HoldMeNot. HoldMeNot is an AI assistant and always identifies itself as one. Apple and the App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</p>
   </div>
 </footer>
 <nav class="tabbar" aria-label="Sections">${tabs}</nav>

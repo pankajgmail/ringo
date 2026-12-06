@@ -76,7 +76,7 @@ export async function loadContacts(): Promise<ContactsResult> {
   return { status: "ok", contacts: await readAll(), limited: perm.accessPrivileges === "limited" };
 }
 
-/** iOS 18+ "limited access": lets the user share more contacts with RingVo, then reloads the list. */
+/** iOS 18+ "limited access": lets the user share more contacts with HoldMeNot, then reloads the list. */
 export async function shareMoreContacts(): Promise<PhoneContact[]> {
   await Contact.presentAccessPicker();
   return readAll();

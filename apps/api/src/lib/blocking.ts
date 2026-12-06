@@ -8,7 +8,7 @@ import { isAdmin, type User } from "./auth.ts";
 import { audit } from "./audit.ts";
 import { checkPayload, describe } from "./moderation.ts";
 
-export const BLOCKED_MESSAGE = "Your RingVo account is blocked because a request broke our rules on abusive, threatening or offensive language. If you think this is a mistake, email ringvo.support@gmail.com.";
+export const BLOCKED_MESSAGE = "Your HoldMeNot account is blocked because a request broke our rules on abusive, threatening or offensive language. If you think this is a mistake, email ringvo.support@gmail.com.";
 
 /** What a blocked user may still do: read their own data, sign out, and delete their account (App Store 5.1.1(v)). */
 const ALLOWED_WHEN_BLOCKED = (method: string, path: string) =>
@@ -17,7 +17,7 @@ const ALLOWED_WHEN_BLOCKED = (method: string, path: string) =>
 const PENDING = ["scheduled", "queued", "dialing", "in_progress", "awaiting_user"] as const;
 
 /**
- * Blocks a user and stops everything RingVo is doing for them: live calls are hung up and queued or scheduled
+ * Blocks a user and stops everything HoldMeNot is doing for them: live calls are hung up and queued or scheduled
  * calls are cancelled. Blocking someone who is already blocked does nothing and returns false.
  */
 export async function blockUser(user: Pick<User, "id">, reason: string, by: string, excerpt?: string) {
@@ -57,7 +57,7 @@ export async function enforceModeration(req: FastifyRequest, reply: FastifyReply
     if (ALLOWED_WHEN_BLOCKED(req.method, path)) return;
     return blockedReply(reply);
   }
-  // Admin search and block actions aren't user requests to RingVo.
+  // Admin search and block actions aren't user requests to HoldMeNot.
   if (path.startsWith("/v1/admin/") && isAdmin(req.user)) return;
   const hit = checkPayload(req.method === "GET" ? req.query : req.body);
   if (!hit) return;

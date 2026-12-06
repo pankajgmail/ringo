@@ -1,4 +1,4 @@
-/* RingVo site. Mobile-first; desktop styles layer on at 760px and up. */
+/* HoldMeNot site. Mobile-first; desktop styles layer on at 760px and up. */
 :root{--bg:#0b0f1a;--card:#131828;--b:#262d44;--t:#e8eaf2;--m:#a3abc0;--s:#c3c9db;--p:#7c6cf6;--ok:#34d399;--r:18px;--tab:64px;--safe:env(safe-area-inset-bottom,0px)}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}

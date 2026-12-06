@@ -53,10 +53,10 @@ export default function FeedbackScreen() {
 
   return (
     <KeyboardAvoidingView style={s.screen} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <PageHeader title="Send feedback" sub="Help make RingVo better" />
+      <PageHeader title="Send feedback" sub="Help make HoldMeNot better" />
       <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled">
         <Card>
-          <Text style={[s.h, { textAlign: "center" }]}>How's RingVo working for you?</Text>
+          <Text style={[s.h, { textAlign: "center" }]}>How's HoldMeNot working for you?</Text>
           <Stars value={rating} onChange={setRating} />
           <Text style={[s.muted, { textAlign: "center", minHeight: 20 }]} accessibilityLiveRegion="polite">
             {rating ? `${rating} of 5 · ${WORDS[rating]}` : "Tap a star to rate"}
@@ -67,7 +67,7 @@ export default function FeedbackScreen() {
           <Text style={s.label}>What could be better? (optional)</Text>
           <Field label="Your comments" icon="msg" multiline value={comment} maxLength={MAX} onChangeText={setComment}
             right={<MicButton value={comment} onChange={(v) => setComment(v.slice(0, MAX))} label="Say your comments" />}
-            placeholder="Tell us what you liked, what didn't work, or what you'd like RingVo to do next" style={{ marginTop: 0 }} />
+            placeholder="Tell us what you liked, what didn't work, or what you'd like HoldMeNot to do next" style={{ marginTop: 0 }} />
           <Text style={[s.meta, { textAlign: "right" }]}>{comment.length}/{MAX}</Text>
         </Card>
         {send.error ? <ErrorLine text={send.error instanceof Error ? send.error.message : "Couldn't send feedback. Try again."} /> : null}

@@ -59,7 +59,7 @@ export function useApi() {
     try {
       res = await fetch(`${config.apiUrl}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     } catch {
-      throw new ApiError(0, "Can't reach RingVo. Check your connection.");
+      throw new ApiError(0, "Can't reach HoldMeNot. Check your connection.");
     }
     if (res.status === 403 && blockedListener) {
       const d = await res.clone().json().catch(() => null) as { code?: string; error?: string } | null;

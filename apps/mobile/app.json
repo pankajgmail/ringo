@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "RingVo",
+    "name": "HoldMeNot",
     "slug": "ringo",
     "scheme": "ringo",
     "version": "1.2.0",
@@ -22,12 +22,12 @@
         "NSAppTransportSecurity": {
           "NSAllowsArbitraryLoads": false
         },
-        "NSContactsUsageDescription": "RingVo shows your contacts so you can pick who it should call. Your contact list stays on your phone; only the people you select are sent to RingVo.",
+        "NSContactsUsageDescription": "HoldMeNot shows your contacts so you can pick who it should call. Your contact list stays on your phone; only the people you select are sent to HoldMeNot.",
         "LSApplicationQueriesSchemes": [
           "tel"
         ],
-        "CFBundleDisplayName": "RingVo",
-        "NSPhotoLibraryUsageDescription": "RingVo doesn't use your photo library. If a future feature lets you share a photo, RingVo will ask first and only read the photos you choose."
+        "CFBundleDisplayName": "HoldMeNot",
+        "NSPhotoLibraryUsageDescription": "HoldMeNot doesn't use your photo library. If a future feature lets you share a photo, HoldMeNot will ask first and only read the photos you choose."
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,
@@ -154,7 +154,7 @@
         "foregroundImage": "./assets/android-foreground.png",
         "backgroundImage": "./assets/android-background.png",
         "monochromeImage": "./assets/android-monochrome.png",
-        "backgroundColor": "#6366F1"
+        "backgroundColor": "#0B1533"
       },
       "permissions": [
         "POST_NOTIFICATIONS",
@@ -195,14 +195,14 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#7c6cf6",
+          "color": "#2DD4BF",
           "defaultChannel": "calls"
         }
       ],
       [
         "expo-contacts",
         {
-          "contactsPermission": "RingVo shows your contacts so you can pick who it should call. Your contact list stays on your phone; only the people you select are sent to RingVo."
+          "contactsPermission": "HoldMeNot shows your contacts so you can pick who it should call. Your contact list stays on your phone; only the people you select are sent to HoldMeNot."
         }
       ],
       [
@@ -221,8 +221,8 @@
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "RingVo uses the microphone only after you tap the mic button, so you can say your request instead of typing it.",
-          "speechRecognitionPermission": "RingVo turns what you say into text in the message box. Nothing is recorded or kept."
+          "microphonePermission": "HoldMeNot uses the microphone only after you tap the mic button, so you can say your request instead of typing it.",
+          "speechRecognitionPermission": "HoldMeNot turns what you say into text in the message box. Nothing is recorded or kept."
         }
       ]
     ],
@@ -243,7 +243,7 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
-    "description": "RingVo is an AI phone assistant. It calls businesses for you, waits on hold, asks you when it needs a decision, and answers calls you miss.",
+    "description": "HoldMeNot is an AI phone assistant. It calls businesses for you, waits on hold, asks you when it needs a decision, and answers calls you miss.",
     "primaryColor": "#7c6cf6",
     "owner": "ringos-team"
   }

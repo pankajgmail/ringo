@@ -28,7 +28,7 @@ export function Blocked({ onCheck, checking }: { onCheck: () => void; checking: 
             </View>
             <Text style={{ color: c.text, fontSize: 20, fontWeight: "800", textAlign: "center" }} accessibilityRole="header">Your account is blocked</Text>
             <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, textAlign: "center" }}>
-              A request on your account broke our rules on abusive, threatening or offensive language, so RingVo has stopped all calls and messages for you.
+              A request on your account broke our rules on abusive, threatening or offensive language, so HoldMeNot has stopped all calls and messages for you.
             </Text>
             <Text style={{ color: c.muted, fontSize: 14, lineHeight: 20, textAlign: "center" }}>
               If you think this is a mistake, email{" "}

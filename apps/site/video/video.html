@@ -69,14 +69,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0f1a;font-fam
     <g transform="translate(256 262) scale(8.2) translate(-12 -12)"><path fill="#fff" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g>
     <g id="waves" fill="none" stroke="#FDE68A" stroke-width="18" stroke-linecap="round"><path d="M372 108 a60 60 0 0 1 32 32"/><path d="M392 72 a110 110 0 0 1 48 48"/></g></svg>
   </div>
-  <div class="big" style="margin-top:40px" id="wm">Meet <span class="grad">RingVo</span></div>
+  <div class="big" style="margin-top:40px" id="wm">Meet <span class="grad">HoldMeNot</span></div>
   <div class="sub" id="tag">Your AI phone assistant. It makes the call, so you don't have to.</div>
 </div>
 
 <!-- captions next to the phone -->
 <div class="cap" id="c1"><div class="k">1 · Tell it</div><div class="t">Who to call.<br>What you need.</div><div class="d">Pick a business, one contact, or several at once. Call now or schedule it.</div></div>
-<div class="cap" id="c2"><div class="k">2 · It handles it</div><div class="t">Menus. Hold music.<br>The whole call.</div><div class="d">RingVo dials, presses the right buttons and waits on hold for you.</div></div>
-<div class="cap" id="c3"><div class="k">3 · You decide</div><div class="t">It checks with you<br>when it matters.</div><div class="d">Reply from your lock screen. RingVo carries on.</div></div>
+<div class="cap" id="c2"><div class="k">2 · It handles it</div><div class="t">Menus. Hold music.<br>The whole call.</div><div class="d">HoldMeNot dials, presses the right buttons and waits on hold for you.</div></div>
+<div class="cap" id="c3"><div class="k">3 · You decide</div><div class="t">It checks with you<br>when it matters.</div><div class="d">Reply from your lock screen. HoldMeNot carries on.</div></div>
 <div class="cap" id="c4"><div class="k">Done</div><div class="t">The result,<br>not the runaround.</div><div class="d">A summary of every call. Missed calls answered, spam blocked.</div></div>
 
 <div id="phone"><div class="island"></div>
@@ -109,9 +109,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0f1a;font-fam
     <div class="step" id="st3"><div class="dot">✓</div><span>On hold <b id="hold" style="font-variant-numeric:tabular-nums">00:00</b></span></div>
     <div class="step" id="st4"><div class="dot">✓</div>Talking with an agent</div>
     <div class="step" id="st5"><div class="dot">✓</div>Getting your answer</div>
-    <div class="card" style="margin-top:16px;font-size:17px;color:#b9c0d6;line-height:1.4" id="said">“Hi, I'm RingVo, an AI assistant calling on behalf of Alex…”</div>
+    <div class="card" style="margin-top:16px;font-size:17px;color:#b9c0d6;line-height:1.4" id="said">“Hi, I'm HoldMeNot, an AI assistant calling on behalf of Alex…”</div>
     <div class="notif" id="notif">
-      <div style="display:flex;gap:10px;align-items:center;font-size:15px;color:#9aa3b5"><div class="ic" style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#6366F1,#A855F7)"></div>RINGVO · now</div>
+      <div style="display:flex;gap:10px;align-items:center;font-size:15px;color:#9aa3b5"><div class="ic" style="width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#6366F1,#A855F7)"></div>HOLDMENOT · now</div>
       <div style="font-weight:800;font-size:19px;margin-top:8px">They offer a $35 credit instead.</div>
       <div style="font-size:17px;color:#cbd5e1;margin-top:4px">Accept the credit?</div>
       <div style="display:flex;gap:10px;margin-top:12px"><div class="pill" id="yes" style="flex:1;text-align:center;background:#7c6cf6;color:#fff;padding:10px">Yes, accept</div><div class="pill" style="flex:1;text-align:center;background:#262d44;color:#e8eaf2;padding:10px">No</div></div>
@@ -139,7 +139,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b0f1a;font-fam
 <!-- S5 CTA -->
 <div class="scene center" id="s5">
   <div style="width:150px;height:150px;margin-bottom:30px" id="ctaicon"></div>
-  <div class="big">Let <span class="grad">RingVo</span> get it.</div>
+  <div class="big">Let <span class="grad">HoldMeNot</span> get it.</div>
   <div class="sub">5 calls free · US only</div>
   <div style="margin-top:50px;display:flex">
     <div class="badge"><span style="font-size:46px;line-height:1"></span><div><small>Download on the</small><b>App Store</b></div></div>
@@ -190,7 +190,7 @@ window.render=function(t){
   const marks=[15.4,16.2,17.0,19.0,22.0];
   ["st1","st2","st3","st4","st5"].forEach((id,i)=>{const e=$(id);e.className="step"+(t>=marks[i+1]?" done":t>=marks[i]?" now":"")});
   const h=t<17?0:Math.min(24*60+37,Math.floor((t-17)/2*(24*60+37)));$("hold").textContent=`${pad(Math.floor(h/60))}:${pad(h%60)}`;
-  $("said").textContent=t<17?"“Hi, I'm RingVo, an AI assistant calling on behalf of Alex…”":t<19?"♪ Hold music… RingVo is waiting so you don't have to.":"“Alex was charged a $35 late fee. Can you waive it?”";
+  $("said").textContent=t<17?"“Hi, I'm HoldMeNot, an AI assistant calling on behalf of Alex…”":t<19?"♪ Hold music… HoldMeNot is waiting so you don't have to.":"“Alex was charged a $35 late fee. Can you waive it?”";
   $("livepill").style.opacity=String(.6+.4*Math.abs(Math.sin(t*3)));
   const nk=t>=19.9&&t<21.9;const n=$("notif");n.style.opacity=nk?cl((t-19.9)/.3)*cl((21.9-t)/.3):0;n.style.transform=`translateY(${(1-out((t-19.9)/.4))*-60}px)`;
   if(!tapped){const y=$("yes");tapped=tapAt(t,21.2,n.offsetLeft+y.offsetLeft+y.offsetWidth/2,n.offsetTop+y.offsetTop+y.offsetHeight/2)}

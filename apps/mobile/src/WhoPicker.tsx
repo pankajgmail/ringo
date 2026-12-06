@@ -64,7 +64,7 @@ export function WhoPicker({ mode, onMode, who, onWho, picked, onPicked, defaultN
 
   return (
     <View>
-      <Seg<WhoMode> label="Who should RingVo call" value={mode} onChange={switchMode}
+      <Seg<WhoMode> label="Who should HoldMeNot call" value={mode} onChange={switchMode}
         options={[{ value: "provider", label: "Business", icon: "store" }, { value: "contact", label: "Contacts", icon: "users" }, { value: "other", label: "Other", icon: "phone" }]} />
 
       {mode === "provider" ? (
@@ -117,7 +117,7 @@ export function WhoPicker({ mode, onMode, who, onWho, picked, onPicked, defaultN
 
 type Book = { state: "idle" | "loading" } | { state: "ok"; all: PhoneContact[]; limited: boolean } | { state: "denied"; canAsk: boolean } | { state: "unsupported" } | { state: "error"; msg: string };
 
-/** Every phone contact, searchable, with checkboxes. Read on the device; only the chosen numbers are sent to RingVo. */
+/** Every phone contact, searchable, with checkboxes. Read on the device; only the chosen numbers are sent to HoldMeNot. */
 function ContactList({ picked, onPicked }: { picked: PhoneContact[]; onPicked: (p: PhoneContact[]) => void }) {
   const [book, setBook] = useState<Book>({ state: "idle" });
   const [q, setQ] = useState("");
@@ -166,7 +166,7 @@ function ContactList({ picked, onPicked }: { picked: PhoneContact[]; onPicked: (
         </View>
       ) : null}
       <Text style={[s.meta, { marginTop: 8 }]} accessibilityLiveRegion="polite">
-        {picked.length ? `${picked.length} selected · RingVo makes a separate call to each` : `Select up to ${MAX_CONTACTS} people. RingVo calls each one with the same task.`}
+        {picked.length ? `${picked.length} selected · HoldMeNot makes a separate call to each` : `Select up to ${MAX_CONTACTS} people. HoldMeNot calls each one with the same task.`}
       </Text>
       {capMsg ? <ErrorLine text={`You can pick up to ${MAX_CONTACTS} people per request.`} /> : null}
 
@@ -176,14 +176,14 @@ function ContactList({ picked, onPicked }: { picked: PhoneContact[]; onPicked: (
             <Icon name="users" size={18} color={c.primaryText} />
             <Text style={{ color: c.primaryText, fontWeight: "700" }}>{Platform.OS === "web" ? "Pick from your contacts" : "Show my contacts"}</Text>
           </Pressable>
-          {book.state === "unsupported" ? <ErrorLine text="This browser can't open your contacts. Use the RingVo app on your phone, or choose Other and type the number." /> : null}
+          {book.state === "unsupported" ? <ErrorLine text="This browser can't open your contacts. Use the HoldMeNot app on your phone, or choose Other and type the number." /> : null}
           {book.state === "error" ? <ErrorLine text={`Couldn't read your contacts. Try again. (${book.msg.slice(0, 160)})`} /> : null}
         </>
       ) : book.state === "loading" ? (
         <ActivityIndicator color={c.primary} style={{ padding: 16 }} accessibilityLabel="Loading contacts" />
       ) : book.state === "denied" ? (
         <View style={[s.item, { marginTop: 10, gap: 8 }]}>
-          <Text style={{ color: c.text, fontWeight: "700" }}>RingVo can't see your contacts</Text>
+          <Text style={{ color: c.text, fontWeight: "700" }}>HoldMeNot can't see your contacts</Text>
           <Text style={s.meta}>Allow Contacts access so you can pick who to call. Your contact list stays on your phone.</Text>
           <Pressable onPress={book.canAsk ? load : () => void Linking.openSettings()} accessibilityRole="button" hitSlop={6}>
             <Text style={{ color: c.primaryText, fontWeight: "700" }}>{book.canAsk ? "Allow access" : "Open Settings"}</Text>

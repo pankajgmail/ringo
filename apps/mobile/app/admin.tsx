@@ -38,7 +38,7 @@ function ManagedUser({ u }: { u: AdminUser }) {
   });
   const ask = async () => {
     const ok = blocked
-      ? await confirm("Unblock this user?", `${u.email} will be able to use RingVo again.`, "Unblock")
+      ? await confirm("Unblock this user?", `${u.email} will be able to use HoldMeNot again.`, "Unblock")
       : await confirm("Block this user?", `${u.email} won't be able to place calls or change anything, and their scheduled calls will be cancelled.`, "Block");
     if (ok) m.mutate();
   };
@@ -220,7 +220,7 @@ export default function Admin() {
 
           <Card>
             <Text style={s.h}>Outbound calls: completed vs scheduled</Text>
-            <Text style={s.meta}>Where every call RingVo placed or will place stands now</Text>
+            <Text style={s.meta}>Where every call HoldMeNot placed or will place stands now</Text>
             <OutcomeBars o={d.outcomes} />
           </Card>
 
