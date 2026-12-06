@@ -35,14 +35,19 @@ interface Props extends StackProps {
 }
 
 /**
- * Ringo: VPC, RDS Postgres, Fargate API behind an ALB, Cognito, KMS, S3, and a CloudFront
+ * HoldMeNot: VPC, RDS Postgres, Fargate API behind an ALB, Cognito, KMS, S3, and a CloudFront
  * distribution that serves the web app and proxies the API over HTTPS on the same origin.
  * One stack per stage (dev / prod).
  *
  * Secrets live in SSM Parameter Store as SecureStrings under `/ringo/{stage}/` (see docs/setup.md).
  * They must exist before deploying.
+ *
+ * Resource names that still say "ringo" (database name and user, Cognito pool and hosted domain,
+ * KMS alias, the /ringo/ parameter path, the ringo:// app scheme) are kept on purpose: renaming
+ * any of them makes CloudFormation replace the resource, which wipes the database or signs
+ * every user out.
  */
-export class RingoStack extends Stack {
+export class HoldMeNotStack extends Stack {
   // Fixed zones so synth needs no AWS lookup (the region is pinned in cdk.json).
   override get availabilityZones(): string[] {
     return [`${this.region}a`, `${this.region}b`];
@@ -283,7 +288,7 @@ export class RingoStack extends Stack {
           DEFAULT_FROM_NUMBER: s("DEFAULT_FROM_NUMBER"),
           GOOGLE_PLACES_API_KEY: s("GOOGLE_PLACES_API_KEY"),
           GOOGLE_OAUTH_CLIENT_SECRET: s("google-client-secret"),
-          // "-" until Stripe is set up (ringo-billing-setup.sh); the API treats "-" as not configured.
+          // "-" until Stripe is set up (holdmenot-billing-deploy.sh); the API treats "-" as not configured.
           STRIPE_SECRET_KEY: s("STRIPE_SECRET_KEY"),
           STRIPE_WEBHOOK_SECRET: s("STRIPE_WEBHOOK_SECRET"),
         },

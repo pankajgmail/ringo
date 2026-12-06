@@ -10,10 +10,10 @@ import * as targets from "aws-cdk-lib/aws-route53-targets";
 import type { Construct } from "constructs";
 
 /**
- * RingVo marketing site (apps/site/public): a static page and the demo video, from a private S3
+ * HoldMeNot marketing site (apps/site/public): a static page and the demo video, from a private S3
  * bucket behind CloudFront. Separate from the app stack so a site deploy can never touch the API.
  */
-export class RingVoSiteStack extends Stack {
+export class HoldMeNotSiteStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
     // Custom domain (ringvo.me). The cert must live in us-east-1 for CloudFront; pass its ARN with
@@ -55,7 +55,7 @@ export class RingVoSiteStack extends Stack {
       },
     });
     const dist = new cloudfront.Distribution(this, "Cdn", {
-      comment: "RingVo marketing site",
+      comment: "HoldMeNot marketing site",
       defaultRootObject: "index.html",
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       ...(certArn ? { certificate: acm.Certificate.fromCertificateArn(this, "Cert", certArn), domainNames: domains } : {}),

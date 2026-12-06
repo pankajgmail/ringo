@@ -100,7 +100,7 @@ Set these in `apps/mobile/app.json` → `extra`, or via `EXPO_PUBLIC_API_URL`, `
 5 free calls, then $9.99/month (`FREE_CALLS`, `PLAN_PRICE_CENTS` in `packages/shared/src/domain.ts`).
 
 1. In the Stripe dashboard, go to **Developers → API keys**. Copy the secret key: `sk_test_…` to try it, `sk_live_…` for real payments.
-2. Run `sh ~/ringo-billing-deploy.sh` in Terminal. It stores the key, creates the webhook endpoint `<url>/v1/webhooks/stripe` (checkout and subscription events), stores its signing secret and redeploys.
+2. Run `sh ~/holdmenot-billing-deploy.sh` in Terminal. It stores the key, creates the webhook endpoint `<url>/v1/webhooks/stripe` (checkout and subscription events), stores its signing secret and redeploys.
 3. Turn on the **Customer Portal** (Settings → Billing → Customer portal) so "Manage subscription" works. Allow cancel and payment-method updates.
 
 ## 8. Text replies (SMS / WhatsApp)

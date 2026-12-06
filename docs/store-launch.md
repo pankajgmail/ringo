@@ -59,7 +59,7 @@ At developer.apple.com → Certificates, IDs & Profiles:
    - Return URL: `https://ringo-dev-334076860223.auth.us-east-2.amazoncognito.com/oauth2/idpresponse`
 3. **Keys**: create a key with *Sign in with Apple* and download `AuthKey_XXXX.p8`. Note the Key ID. The Team ID is at the top right.
 
-Then run `sh ~/ringo-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downloads/AuthKey_XXXX.p8`.
+Then run `sh ~/holdmenot-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downloads/AuthKey_XXXX.p8`.
 
 ## 3. iOS: build, TestFlight, App Store
 
@@ -131,7 +131,7 @@ npx eas-cli build -p android --profile production     # .aab; EAS creates and ke
 
 - **JS-only changes** (screens, copy): run `eas build` and `eas submit` again. Build numbers auto-increment. You can add EAS Update later for over-the-air fixes.
 - **Bump `version`** in `app.json` for each store release (1.1.0, then 1.2.0, and so on).
-- **API or web changes** ship separately, with `sh ~/ringo-dashboard-deploy.sh`. Keep the API backward-compatible, because old app versions stay installed.
+- **API or web changes** ship separately, with `sh ~/holdmenot-dashboard-deploy.sh`. Keep the API backward-compatible, because old app versions stay installed.
 
 ## Before public launch
 
