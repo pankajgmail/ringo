@@ -16,10 +16,14 @@ import type { Construct } from "constructs";
 export class HoldMeNotSiteStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
-    // Custom domain (ringvo.me). The cert must live in us-east-1 for CloudFront; pass its ARN with
-    // -c siteCertArn=... once ACM shows it as Issued. Without it the site stays on *.cloudfront.net.
+    // Custom domains. The cert must live in us-east-1 for CloudFront and cover every name in siteDomains;
+    // pass its ARN with -c siteCertArn=... once ACM shows it as Issued. Without it the site stays on *.cloudfront.net.
+    // Keep the order of siteDomains stable: DNS records are named by position (A0, A1, ...), so reordering would
+    // make CloudFormation try to recreate records that already exist.
     const certArn = this.node.tryGetContext("siteCertArn") as string | undefined;
     const domains = ((this.node.tryGetContext("siteDomains") as string | undefined) ?? "ringvo.me,www.ringvo.me").split(",").map((d) => d.trim()).filter(Boolean);
+    // Every other name 301-redirects here (www., and the old ringvo.me).
+    const canonical = (this.node.tryGetContext("siteCanonical") as string | undefined) ?? domains[0] ?? "";
     const bucket = new s3.Bucket(this, "Site", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       enforceSSL: true,
@@ -33,9 +37,10 @@ export class HoldMeNotSiteStack extends Stack {
       code: cloudfront.FunctionCode.fromInline(`function handler(event) {
   var r = event.request;
   var h = r.headers.host && r.headers.host.value;
-  if (h && h.indexOf("www.") === 0) {
+  var canonical = ${JSON.stringify(certArn ? canonical : "")};
+  if (h && canonical && h !== canonical && h.indexOf(".cloudfront.net") === -1) {
     var qs = Object.keys(r.querystring).map(function (k) { return k + "=" + r.querystring[k].value; }).join("&");
-    return { statusCode: 301, statusDescription: "Moved Permanently", headers: { location: { value: "https://" + h.slice(4) + r.uri + (qs ? "?" + qs : "") } } };
+    return { statusCode: 301, statusDescription: "Moved Permanently", headers: { location: { value: "https://" + canonical + r.uri + (qs ? "?" + qs : "") } } };
   }
   if (r.uri.endsWith("/")) r.uri += "index.html";
   else if (r.uri.split("/").pop().indexOf(".") === -1) r.uri += "/index.html";
@@ -79,14 +84,28 @@ export class HoldMeNotSiteStack extends Stack {
       distributionPaths: ["/*"],
       memoryLimit: 512,
     });
-    new CfnOutput(this, "SiteUrl", { value: certArn ? `https://${domains[0]}` : `https://${dist.distributionDomainName}` });
-    // DNS for the custom domain, when the Route53 zone ID is given (-c siteZoneId=...).
-    const zoneId = this.node.tryGetContext("siteZoneId") as string | undefined;
-    const apex = domains[0];
-    if (certArn && zoneId && apex) {
-      const zone = route53.HostedZone.fromHostedZoneAttributes(this, "Zone", { hostedZoneId: zoneId, zoneName: apex });
+    new CfnOutput(this, "SiteUrl", { value: certArn ? `https://${canonical}` : `https://${dist.distributionDomainName}` });
+    // DNS for the custom domains. -c siteZones=ringvo.me=Z123,holdmenot.com=Z456 maps each apex to its Route53
+    // zone; the older -c siteZoneId=... still works for a single zone (the apex of the first domain).
+    const zones: Record<string, string> = {};
+    const legacyZone = this.node.tryGetContext("siteZoneId") as string | undefined;
+    if (legacyZone && domains[0]) zones[domains[0].replace(/^www\./, "")] = legacyZone;
+    for (const pair of ((this.node.tryGetContext("siteZones") as string | undefined) ?? "").split(",")) {
+      const [apex, id] = pair.split("=").map((x) => x?.trim());
+      if (apex && id) zones[apex] = id;
+    }
+    if (certArn && Object.keys(zones).length) {
       const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(dist));
+      const zoneFor = new Map<string, route53.IHostedZone>();
       domains.forEach((d, i) => {
+        const apex = Object.keys(zones).find((z) => d === z || d.endsWith(`.${z}`));
+        if (!apex) return;
+        let zone = zoneFor.get(apex);
+        if (!zone) {
+          // The first zone keeps its original construct ID ("Zone") so existing records stay put.
+          zone = route53.HostedZone.fromHostedZoneAttributes(this, zoneFor.size ? `Zone-${apex}` : "Zone", { hostedZoneId: zones[apex]!, zoneName: apex });
+          zoneFor.set(apex, zone);
+        }
         new route53.ARecord(this, `A${i}`, { zone, recordName: d, target });
         new route53.AaaaRecord(this, `AAAA${i}`, { zone, recordName: d, target });
       });

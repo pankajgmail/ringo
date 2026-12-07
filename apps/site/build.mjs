@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const pub = join(root, "public");
-const ORIGIN = "https://ringvo.me";
+const ORIGIN = "https://holdmenot.com";
 
 const I = {
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -92,7 +92,7 @@ ${m.noCta ? "" : CTA}
       <a href="/privacy/">Privacy</a>
       <a href="/privacy.html">Privacy Policy</a>
       <a href="/terms.html">Terms</a>
-      <a href="mailto:ringvo.support@gmail.com">Support</a>
+      <a href="mailto:holdmenot.support@gmail.com">Support</a>
       <a href="https://dhab8f4nxogwy.cloudfront.net">Web app</a>
     </nav>
     <p>© <span id="yr">2026</span> HoldMeNot. HoldMeNot is an AI assistant and always identifies itself as one. Apple and the App Store are trademarks of Apple Inc. Google Play is a trademark of Google LLC.</p>

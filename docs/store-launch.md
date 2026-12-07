@@ -9,7 +9,7 @@ Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them
 | Version | 1.1.0. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`). |
 | Privacy policy | `https://dhab8f4nxogwy.cloudfront.net/privacy.html` |
 | Terms | `https://dhab8f4nxogwy.cloudfront.net/terms.html` |
-| Support | `ringvo.support@gmail.com` |
+| Support | `holdmenot.support@gmail.com` |
 | Account deletion | In the app: Settings → Delete my account. Web: the same, at the CloudFront URL. |
 
 ## Ready in the code

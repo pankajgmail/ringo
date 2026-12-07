@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ringvo.me/sitemap.xml
+Sitemap: https://holdmenot.com/sitemap.xml

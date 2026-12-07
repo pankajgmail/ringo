@@ -4,9 +4,9 @@ Copy and paste these into App Store Connect and Google Play Console. `check.py` 
 
 ## Shared
 
-- Privacy policy: https://dhab8f4nxogwy.cloudfront.net/privacy.html
-- Terms: https://dhab8f4nxogwy.cloudfront.net/terms.html
-- Support email: ringvo.support@gmail.com
+- Privacy policy: https://holdmenot.com/privacy.html
+- Terms: https://holdmenot.com/terms.html
+- Support email: holdmenot.support@gmail.com
 - Category: Productivity (secondary on iOS: Business)
 - Price: Free (5 free calls, then a $9.99/month subscription)
 - Availability: United States only (HoldMeNot phone numbers are US numbers, and the US storefront allows linking out to web payment)
@@ -52,7 +52,7 @@ Your contact list stays on your phone; only the people you choose to call are se
 PRICING
 Your first 5 calls are free. After that, HoldMeNot is $9.99 a month for unlimited calls. Cancel any time.
 
-Questions or feedback? Tap the star in the app or email ringvo.support@gmail.com.
+Questions or feedback? Tap the star in the app or email holdmenot.support@gmail.com.
 
 **What's New** (version 1.1.0)
 Meet HoldMeNot. Pick several contacts at once from your phone's contact list and call them now or on a schedule. Your AI assistant also answers missed calls, screens sales calls and blocks spam, can text you by SMS or WhatsApp, and adds booked appointments to Google Calendar. You can also rate the app and send us feedback in a couple of taps.

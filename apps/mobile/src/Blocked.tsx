@@ -5,7 +5,7 @@ import { useApi } from "./api.ts";
 import { Button, Card, ErrorBox, Icon, s } from "./ui.tsx";
 import { c } from "./theme.ts";
 
-const SUPPORT = "ringvo.support@gmail.com";
+const SUPPORT = "holdmenot.support@gmail.com";
 
 function confirm(msg: string) {
   if (Platform.OS === "web") return Promise.resolve(window.confirm(msg));

@@ -1,3 +1,6 @@
-body{font:16px/1.6 -apple-system,Helvetica,Arial,sans-serif;background:#0b0f1a;color:#e5e7f0;margin:0}
-main{max-width:760px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px}h2{font-size:19px;margin-top:28px;color:#c4bcff}
-a{color:#a99cff}li{margin:4px 0}.muted{color:#9aa3b8;font-size:14px}
+body{font:16px/1.65 -apple-system,"Avenir Next",Helvetica,Arial,sans-serif;background:#0B1533;color:#E5EAF7;margin:0}
+main{max-width:780px;margin:0 auto;padding:28px 20px 72px}h1{font-size:30px;margin:8px 0 4px}h2{font-size:19px;margin-top:34px;color:#4FF0DF;scroll-margin-top:16px}
+a{color:#7DD3FC}li{margin:6px 0}.muted{color:#9AA8CC;font-size:14px}.back{margin:0;font-size:14px}.back a{text-decoration:none}
+.notice{background:#13214D;border:1px solid #2A3D7A;border-left:4px solid #4FF0DF;border-radius:10px;padding:2px 18px;margin:20px 0}
+.toc{background:#0F1C44;border-radius:10px;padding:14px 18px;margin:20px 0;font-size:15px}.toc ol{margin:8px 0 0;padding-left:22px;columns:2;column-gap:28px}.toc li{margin:3px 0;break-inside:avoid}
+@media (max-width:600px){.toc ol{columns:1}h1{font-size:26px}}

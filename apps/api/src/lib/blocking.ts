@@ -8,7 +8,7 @@ import { isAdmin, type User } from "./auth.ts";
 import { audit } from "./audit.ts";
 import { checkPayload, describe } from "./moderation.ts";
 
-export const BLOCKED_MESSAGE = "Your HoldMeNot account is blocked because a request broke our rules on abusive, threatening or offensive language. If you think this is a mistake, email ringvo.support@gmail.com.";
+export const BLOCKED_MESSAGE = "Your HoldMeNot account is blocked because a request broke our rules on abusive, threatening or offensive language. If you think this is a mistake, email holdmenot.support@gmail.com.";
 
 /** What a blocked user may still do: read their own data, sign out, and delete their account (App Store 5.1.1(v)). */
 const ALLOWED_WHEN_BLOCKED = (method: string, path: string) =>
