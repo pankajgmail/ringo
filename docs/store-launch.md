@@ -89,7 +89,7 @@ Then run `sh ~/holdmenot-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downlo
    - Review screenshot: the Settings → Plan card. Review note: "Settings → Plan → Subscribe. Restore purchases is on the same card."
    - Group localization: app name "HoldMeNot".
 7. **Version 1.2.0 page:** paste the text from `apps/mobile/store/listing.md`, add 6.9" iPhone screenshots (1320×2868), select the build, and under **In-App Purchases and Subscriptions** add `holdmenot_monthly` (the first subscription must be submitted with a version).
-   - Support URL `https://holdmenot.com` · Marketing URL `https://holdmenot.com` · Copyright `2026 HoldMeNot LLC`
+   - Support URL `https://holdmenot.com` · Marketing URL `https://holdmenot.com` · Copyright `2026 HoldMeNot` (change to `2026 AIforHuman LLC` after the transfer)
    - App Review contact: your name, phone, holdmenot.support@gmail.com. Sign-in required: No demo account needed (see the notes in listing.md).
 8. Submit for review.
 
