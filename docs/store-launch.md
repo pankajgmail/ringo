@@ -68,7 +68,7 @@ Then run `sh ~/holdmenot-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downlo
    - Platform iOS · Name **HoldMeNot: AI Phone Assistant** (if taken, try "HoldMeNot – Skip the Hold") · Primary language English (U.S.)
    - Bundle ID **`com.holdmenot.app`**. If it isn't in the list yet, run the build in step 2 first (EAS registers it), then come back.
    - SKU `holdmenot-ios` · User access: Full access
-   - Copy the **Apple ID** number (App Information → General) into `eas.json` → `submit.production.ios.ascAppId`.
+   - Apple ID **6844647388** (already in `eas.json` → `submit.production.ios.ascAppId`).
 2. **Build and upload:**
    ```sh
    cd ~/ringo-src/apps/mobile
