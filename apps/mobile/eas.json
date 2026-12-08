@@ -45,7 +45,6 @@
   "submit": {
     "production": {
       "ios": {
-        "ascAppId": "6838868291",
         "appleId": "pankajbaggal@gmail.com"
       },
       "android": {

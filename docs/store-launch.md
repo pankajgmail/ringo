@@ -1,14 +1,15 @@
-# Ringo store launch: iOS (App Store) and Android (Google Play)
+# HoldMeNot store launch: iOS (App Store) and Android (Google Play)
 
 Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them in the cloud, so you don't need Xcode or Android Studio.
 
 | | |
 |---|---|
-| App name | Ringo |
-| Bundle ID / package | `app.ringo.mobile` |
-| Version | 1.1.0. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`). |
-| Privacy policy | `https://dhab8f4nxogwy.cloudfront.net/privacy.html` |
-| Terms | `https://dhab8f4nxogwy.cloudfront.net/terms.html` |
+| App name | HoldMeNot (store name "HoldMeNot: AI Phone Assistant") |
+| Bundle ID (iOS) | `com.holdmenot.app`: a new App Store Connect app. The old "Ringo/RingVo" app (`app.ringo.mobile`, 6838868291) is retired. |
+| Package (Android) | `app.ringo.mobile` (unchanged: a Play package name can never be changed) |
+| Version | 1.2.0. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`). |
+| Privacy policy | `https://holdmenot.com/privacy.html` |
+| Terms (EULA) | `https://holdmenot.com/terms.html` |
 | Support | `holdmenot.support@gmail.com` |
 | Account deletion | In the app: Settings → Delete my account. Web: the same, at the CloudFront URL. |
 
@@ -53,7 +54,7 @@ Commit the `app.json` change.
 Production builds show "Sign in with Apple" (`EXPO_PUBLIC_APPLE_SIGN_IN=true` in `eas.json`). Apple requires it next to Google (guideline 4.8). Cognito must know about Apple first.
 
 At developer.apple.com → Certificates, IDs & Profiles:
-1. **Identifiers → App IDs**: `app.ringo.mobile`, with *Sign in with Apple* enabled.
+1. **Identifiers → App IDs**: `com.holdmenot.app`, with *Sign in with Apple* and *In-App Purchase* enabled (EAS registers it and turns these on during the first build).
 2. **Identifiers → Services IDs**: e.g. `app.ringo.signin`, with Sign in with Apple enabled.
    - Domain: `ringo-dev-334076860223.auth.us-east-2.amazoncognito.com`
    - Return URL: `https://ringo-dev-334076860223.auth.us-east-2.amazoncognito.com/oauth2/idpresponse`
@@ -61,22 +62,38 @@ At developer.apple.com → Certificates, IDs & Profiles:
 
 Then run `sh ~/holdmenot-apple-setup.sh TEAM_ID KEY_ID app.ringo.signin ~/Downloads/AuthKey_XXXX.p8`.
 
-## 3. iOS: build, TestFlight, App Store
+## 3. iOS: create the HoldMeNot app, build, TestFlight, App Store
 
-```sh
-npx eas-cli build -p ios --profile production
-```
-EAS signs in with your Apple ID and creates the distribution certificate, provisioning profile and push key (APNs).
+1. **Create the app record** (App Store Connect → Apps → + → New App):
+   - Platform iOS · Name **HoldMeNot: AI Phone Assistant** (if taken, try "HoldMeNot – Skip the Hold") · Primary language English (U.S.)
+   - Bundle ID **`com.holdmenot.app`**. If it isn't in the list yet, run the build in step 2 first (EAS registers it), then come back.
+   - SKU `holdmenot-ios` · User access: Full access
+   - Copy the **Apple ID** number (App Information → General) into `eas.json` → `submit.production.ios.ascAppId`.
+2. **Build and upload:**
+   ```sh
+   cd ~/ringo-src/apps/mobile
+   npx eas-cli build -p ios --profile production   # sign in with your Apple ID; answer Yes to creating the bundle ID, certificate, profile and push key
+   npx eas-cli submit -p ios --latest
+   ```
+3. **App Information:**
+   - Subtitle: `Skip hold. Never miss a call.` · Category: Productivity, secondary Business
+   - Content rights: "Does not contain third-party content"
+   - Age rating: answer the questionnaire (all "None"/"No"; no unrestricted web access, no user-to-user messaging), then under **Age Rating Override** choose **18+** to match the Terms.
+   - License agreement: Custom EULA → paste a link line pointing to https://holdmenot.com/terms.html (or keep Apple's standard EULA; the Terms link is in the description and app either way).
+4. **Pricing and Availability:** Price Free · Availability **United States only**.
+5. **App Privacy:** Privacy Policy URL `https://holdmenot.com/privacy.html`. Data types, all *Linked to you*, *App Functionality* only, **not** used for tracking:
+   Contact Info (Name, Email, Phone, Physical address) · User Content (Audio data, Other user content) · Contacts · Identifiers (User ID, Device ID) · Purchases (Purchase history) · Diagnostics (Crash data, Other diagnostic data).
+6. **Subscriptions** (Monetization → Subscriptions), after the Paid Apps agreement is active:
+   - Group **HoldMeNot** → Auto-renewable **HoldMeNot monthly**, product ID **`holdmenot_monthly`**, duration 1 month, price **$9.99** (US).
+   - Localization: display name "HoldMeNot monthly", description "Unlimited calls by your AI phone assistant."
+   - Review screenshot: the Settings → Plan card. Review note: "Settings → Plan → Subscribe. Restore purchases is on the same card."
+   - Group localization: app name "HoldMeNot".
+7. **Version 1.2.0 page:** paste the text from `apps/mobile/store/listing.md`, add 6.9" iPhone screenshots (1320×2868), select the build, and under **In-App Purchases and Subscriptions** add `holdmenot_monthly` (the first subscription must be submitted with a version).
+   - Support URL `https://holdmenot.com` · Marketing URL `https://holdmenot.com` · Copyright `2026 HoldMeNot LLC`
+   - App Review contact: your name, phone, holdmenot.support@gmail.com. Sign-in required: No demo account needed (see the notes in listing.md).
+8. Submit for review.
 
-1. In App Store Connect, go to **Apps → + → New App**. Choose iOS, name Ringo, bundle ID `app.ringo.mobile` and SKU `ringo`. Copy the **Apple ID** number from App Information into `eas.json` → `submit.production.ios.ascAppId`.
-2. Run `npx eas-cli submit -p ios --latest`. Then add yourself as an internal tester in TestFlight.
-3. Fill in the listing:
-   - **Category** Productivity. **Age rating** 4+.
-   - **Privacy Policy URL** as above.
-   - **App Privacy**: no tracking. Data linked to the user, used only for App Functionality: Name, Email, Phone, Physical address, Audio, Other user content (transcripts), Contacts, User ID, Device ID, Purchase history (plan).
-   - **Screenshots**: 6.9" iPhone (1320×2868). The iPad isn't supported (`supportsTablet: false`).
-   - **Review notes**: Ringo calls businesses the user picks, with an AI voice that says it's an AI. Give the reviewer a demo Google account with a verified test phone and a safe number to call (for example your own business line).
-4. **Payments (guideline 3.1.1).** Apple rejected 1.2.0 (9) for selling through Stripe, so the phone apps now sell only through In-App Purchase (RevenueCat). The web app keeps Stripe, and a subscription from either unlocks calls everywhere. See "In-app subscriptions" below.
+Payments (guideline 3.1.1): the old app was rejected at 1.2.0 (9) for selling through Stripe, so the phone apps now sell only through In-App Purchase (RevenueCat). The web app keeps Stripe, and a subscription from either unlocks calls everywhere. See "In-app subscriptions" below.
 
 ## 4. Android: build, internal testing, Play
 
@@ -134,7 +151,7 @@ The app uses `react-native-purchases`; the RevenueCat customer ID is the HoldMeN
    - Users and Access → Integrations → In-App Purchase: generate a key (.p8) for RevenueCat.
 2. **Play Console:** set up a payments profile. Monetize → Subscriptions: create `holdmenot_monthly` with a monthly base plan at $9.99. Create a service account with financial access for RevenueCat.
 3. **RevenueCat** (free up to $2.5k/month revenue):
-   - Create a project with an App Store app (bundle `app.ringo.mobile`, upload the .p8) and a Play Store app (package `app.ringo.mobile`, upload the service-account JSON).
+   - Create a project with an App Store app (bundle `com.holdmenot.app`, upload the .p8) and a Play Store app (package `app.ringo.mobile`, upload the service-account JSON).
    - Product catalog: entitlement `unlimited`, attach both `holdmenot_monthly` products; offering `default` with a Monthly package.
 4. Run `sh ~/holdmenot-iap-deploy.sh` and paste the secret key and the two public keys. It prints the webhook URL and Authorization value to add in RevenueCat → Integrations → Webhooks, then redeploys the API.
 5. Build new iOS and Android versions (the public keys are built in), and test with a sandbox Apple ID or a Play license tester.
