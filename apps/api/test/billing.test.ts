@@ -14,7 +14,7 @@ vi.mock("drizzle-orm", () => ({ and: vi.fn(), eq: vi.fn(), isNotNull: vi.fn(), n
 vi.mock("../src/lib/audit.ts", () => ({ audit: vi.fn() }));
 vi.mock("stripe", () => ({ default: class { } }));
 
-const { assertCanCall, billingSummary, isSubscribed } = await import("../src/services/billing.ts");
+const { assertCanCall, billingSummary, isSubscribed, storeFields } = await import("../src/services/billing.ts");
 const { parseReply } = await import("../src/services/messaging.ts");
 
 const user = (over: Record<string, unknown> = {}) => ({ id: "u1", email: "me@example.test", subscriptionStatus: null, subscriptionPeriodEnd: null, subscriptionCancelAtPeriodEnd: false, ...over }) as never;
@@ -48,6 +48,42 @@ describe("free calls and subscription", () => {
     expect(await billingSummary(user())).toMatchObject({ available: true, subscribed: false, freeCalls: 5, freeLeft: 3, priceCents: 999 });
     used = 12;
     expect((await billingSummary(user())).freeLeft).toBe(0);
+  });
+});
+
+describe("App Store and Google Play subscriptions", () => {
+  const day = 86_400_000;
+  const rc = (ent: Record<string, unknown> | null, sub: Record<string, unknown> = {}) => ({
+    entitlements: ent ? { unlimited: { product_identifier: "holdmenot_monthly", ...ent } } : {},
+    subscriptions: { holdmenot_monthly: { store: "app_store", unsubscribe_detected_at: null, billing_issues_detected_at: null, ...sub } },
+    management_url: "https://apps.apple.com/account/subscriptions",
+  }) as never;
+
+  it("unlocks calls while the store entitlement is current, and stops after it expires", async () => {
+    used = 30;
+    const live = user({ storeExpiresAt: new Date(Date.now() + day) });
+    expect(isSubscribed(live)).toBe(true);
+    await expect(assertCanCall(live)).resolves.toBeUndefined();
+    const lapsed = user({ storeExpiresAt: new Date(Date.now() - 1000) });
+    expect(isSubscribed(lapsed)).toBe(false);
+    await expect(assertCanCall(lapsed)).rejects.toMatchObject({ statusCode: 402 });
+  });
+
+  it("reads expiry, grace period, renewal and store from RevenueCat", () => {
+    const exp = new Date(Date.now() - day).toISOString(), grace = new Date(Date.now() + 3 * day).toISOString();
+    const f = storeFields(rc({ expires_date: exp, grace_period_expires_date: grace }, { billing_issues_detected_at: exp }));
+    expect(f).toMatchObject({ storeSource: "app_store", storeProduct: "holdmenot_monthly", storeWillRenew: true, storeBillingIssue: true });
+    expect(f.storeExpiresAt?.toISOString()).toBe(grace);
+    expect(storeFields(rc({ expires_date: grace }, { store: "play_store", unsubscribe_detected_at: exp }))).toMatchObject({ storeSource: "play_store", storeWillRenew: false });
+  });
+
+  it("clears everything when the entitlement is gone", () => {
+    expect(storeFields(rc(null))).toMatchObject({ storeSource: null, storeExpiresAt: null, storeWillRenew: false });
+  });
+
+  it("tells the app where a store subscription is managed", async () => {
+    const s = await billingSummary(user({ storeExpiresAt: new Date(Date.now() + day), storeSource: "play_store", storeWillRenew: true, storeManagementUrl: "https://play.google.com/x" }));
+    expect(s).toMatchObject({ subscribed: true, source: "play_store", status: "active", cancelAtPeriodEnd: false, managementUrl: "https://play.google.com/x" });
   });
 });
 

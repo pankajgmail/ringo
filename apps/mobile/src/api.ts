@@ -35,7 +35,10 @@ export type Savings = { savedCents: number; monthSavedCents: number; holdSec: nu
 export type Prefs = { infoMode?: InfoMode; calendarCheck?: boolean; calendarSave?: boolean; voice?: VoiceGender };
 
 export type Billing = {
-  available: boolean; subscribed: boolean; status: string | null; renewsAt: string | null; cancelAtPeriodEnd: boolean;
+  available: boolean; stripe: boolean; store: boolean; subscribed: boolean;
+  /** Where the active subscription was bought. */
+  source: "stripe" | "app_store" | "play_store" | string | null;
+  status: string | null; renewsAt: string | null; cancelAtPeriodEnd: boolean; managementUrl: string | null;
   freeCalls: number; freeLeft: number; priceCents: number;
 };
 
@@ -93,6 +96,7 @@ export function useApi() {
     sendFeedback: (f: Feedback) => req<{ ok: true }>("POST", "/v1/feedback", f),
     checkout: (returnTo: string) => req<{ url: string }>("POST", "/v1/billing/checkout", { returnTo }),
     billingPortal: (returnTo: string) => req<{ url: string }>("POST", "/v1/billing/portal", { returnTo }),
+    storeSync: () => req<Billing>("POST", "/v1/billing/store/sync", {}),
     getNumber: () => req<{ ringoNumber: string }>("POST", "/v1/me/number"),
     setForwarding: (active: boolean) => req("PUT", "/v1/me/forwarding", { active }),
     deleteMe: () => req("DELETE", "/v1/me"),

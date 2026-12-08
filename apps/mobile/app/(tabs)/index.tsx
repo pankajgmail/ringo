@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CATEGORIES, PRIORITIES, PRIORITY_RANK, type AskMe, type Category, type Priority } from "@ringo/shared";
@@ -13,6 +13,7 @@ import { CATEGORY, OUTCOME, PRIORITY, TEMPLATES, type Template } from "@/labels.
 import { daysUntil, fmtPhone, fmtSched, localDate, toE164 } from "@/format.ts";
 import { c } from "@/theme.ts";
 import { MicButton } from "@/Dictate.tsx";
+import { storeEnabled } from "@/store.ts";
 
 
 /** Same rule as the prototype: bookings get urgent as the date nears; service changes beat billing questions. */
@@ -74,6 +75,8 @@ export default function OutCall() {
   const billing = useQuery({ queryKey: ["billing"], queryFn: api.billing });
   const outOfCalls = !!billing.data?.available && !billing.data.subscribed && billing.data.freeLeft === 0;
   const price = billing.data ? `$${(billing.data.priceCents / 100).toFixed(2)}` : "";
+  /** Phones sell only through the App Store / Google Play; the web through Stripe. */
+  const canBuy = Platform.OS === "web" ? !!billing.data?.stripe : storeEnabled && !!billing.data?.store;
 
   const section = useAccordion<"new" | "upcoming" | "history">();
   const [whoMode, setWhoMode] = useState<WhoMode>("provider");
@@ -165,7 +168,7 @@ export default function OutCall() {
     const bad = list.find((t) => t.providerId === "custom" && (!t.name.trim() || !/^\+1\d{10}$/.test(toE164(t.number))));
     if (bad) return setFormErr(whoMode === "contact" ? `${bad.name}'s number isn't a US or Canada number. Unselect them to continue.` : "Add a name and a US or Canada phone number.");
     if (billing.data?.available && !billing.data.subscribed && list.length > billing.data.freeLeft)
-      return setFormErr(`You have ${billing.data.freeLeft} free call${billing.data.freeLeft === 1 ? "" : "s"} left. Select fewer people or subscribe in Settings.`);
+      return setFormErr(`You have ${billing.data.freeLeft} free call${billing.data.freeLeft === 1 ? "" : "s"} left. Select fewer people${canBuy ? " or subscribe in Settings" : ""}.`);
     if (goal.trim().length < 3) return setFormErr(category === "reservation" ? "Add any special requests, or just \"No special requests\"." : "Tell HoldMeNot what to get done.");
     if (category === "reservation" && !/^\d{4}-\d{2}-\d{2}$/.test(resDate)) return setFormErr("Booking date must look like 2026-11-14.");
     if (when === "later" && Number.isNaN(parseWhen(scheduledAt).getTime())) return setFormErr("Pick when HoldMeNot should call, like 2026-11-24 09:00.");
@@ -209,7 +212,7 @@ export default function OutCall() {
             <Text style={{ color: c.text, fontWeight: "700" }}>
               {outOfCalls ? "You've used your free calls" : `${billing.data.freeLeft} of ${billing.data.freeCalls} free calls left`}
             </Text>
-            <Text style={s.meta}>{outOfCalls ? `Subscribe for ${price}/month to keep calling` : `Then ${price}/month for unlimited calls`}</Text>
+            {canBuy ? <Text style={s.meta}>{outOfCalls ? `Subscribe for ${price}/month to keep calling` : `Then ${price}/month for unlimited calls`}</Text> : null}
           </View>
           <Icon name="chev" size={16} color={c.muted} />
         </Pressable>
@@ -322,7 +325,7 @@ export default function OutCall() {
         ) : null}
 
         {formErr ? <ErrorLine text={formErr} /> : create.error ? <ErrorBox error={create.error} /> : null}
-        {outOfCalls ? <Button title={`Subscribe to keep calling, ${price}/mo`} icon="card" onPress={() => router.push("/settings")} /> : null}
+        {outOfCalls && canBuy ? <Button title={`Subscribe to keep calling, ${price}/mo`} icon="card" onPress={() => router.push("/settings")} /> : null}
         <Button title={holdForMe ? (when === "now" ? "Hold for me now" : "Schedule hold for me")
           : whoMode === "contact" && picked.length > 1 ? (when === "now" ? `Call ${picked.length} people now` : `Schedule ${picked.length} calls`)
           : when === "now" ? "Call now" : "Schedule call"} icon={when === "now" ? "phone" : "cal"} onPress={submit} busy={create.isPending} />

@@ -64,6 +64,13 @@
       "when": 1796135730569,
       "tag": "0008_assistant_voice",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796735584098,
+      "tag": "0009_store_subscriptions",
+      "breakpoints": true
     }
   ]
 }

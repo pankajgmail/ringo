@@ -40,6 +40,11 @@ const Env = z
     /** Stripe (subscriptions). Empty: billing off and calls aren't limited. */
     STRIPE_SECRET_KEY: optional,
     STRIPE_WEBHOOK_SECRET: optional,
+    /** RevenueCat (App Store and Google Play in-app subscriptions). Secret API key (sk_…) and the webhook's Authorization value. */
+    REVENUECAT_SECRET_KEY: optional,
+    REVENUECAT_WEBHOOK_AUTH: optional,
+    /** RevenueCat entitlement that unlocks unlimited calls. */
+    REVENUECAT_ENTITLEMENT: z.string().default("unlimited"),
     /** Google Places API (New) key for business search. Empty: only the built-in national brands are searchable. */
     GOOGLE_PLACES_API_KEY: z.string().default(""),
     /** Google OAuth web client used to connect Google Calendar (the same client Cognito uses for sign-in). */

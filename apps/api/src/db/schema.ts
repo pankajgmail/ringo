@@ -46,6 +46,13 @@ export const users = pgTable("users", {
   subscriptionStatus: text("subscription_status"),
   subscriptionPeriodEnd: timestamp("subscription_period_end", { withTimezone: true }),
   subscriptionCancelAtPeriodEnd: boolean("subscription_cancel_at_period_end").notNull().default(false),
+  /** App Store / Google Play subscription, mirrored from RevenueCat (webhook + REST re-read). Null: never bought in-app. */
+  storeSource: text("store_source"),
+  storeProduct: text("store_product"),
+  storeExpiresAt: timestamp("store_expires_at", { withTimezone: true }),
+  storeWillRenew: boolean("store_will_renew").notNull().default(false),
+  storeBillingIssue: boolean("store_billing_issue").notNull().default(false),
+  storeManagementUrl: text("store_management_url"),
   /** Google Calendar link. The refresh token is envelope-encrypted (KMS), bound to the user id. */
   googleCalendarEmail: text("google_calendar_email"),
   googleRefreshToken: bytea("google_refresh_token"),

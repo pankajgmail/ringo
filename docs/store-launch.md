@@ -30,7 +30,7 @@ Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them
 | Network | HTTPS only: App Transport Security with no exceptions; Android cleartext off. The load balancer accepts only CloudFront. All webhooks are signature-checked. |
 | Firewall | AWS WAF: common rules, known bad inputs, IP reputation, 3000 requests / 5 min per IP. |
 | Data | Encrypted at rest (KMS) and in transit. Recordings expire after 90 days. Account numbers and PINs are never stored. |
-| Deletion | Permanently deletes the user, calls, messages, Retell recordings and transcripts, the Ringo number, the calendar link, the Stripe subscription and the sign-in. |
+| Deletion | Permanently deletes the user, calls, messages, Retell recordings and transcripts, the Ringo number, the calendar link, the Stripe subscription, the RevenueCat customer and the sign-in. App Store / Google Play subscriptions can only be cancelled by the user, so the app tells them before deleting. |
 | Calls | Ringo says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked. Monthly budget, 2 concurrent calls per user. |
 
 ## Accounts you need
@@ -76,10 +76,7 @@ EAS signs in with your Apple ID and creates the distribution certificate, provis
    - **App Privacy**: no tracking. Data linked to the user, used only for App Functionality: Name, Email, Phone, Physical address, Audio, Other user content (transcripts), Contacts, User ID, Device ID, Purchase history (plan).
    - **Screenshots**: 6.9" iPhone (1320×2868). The iPad isn't supported (`supportsTablet: false`).
    - **Review notes**: Ringo calls businesses the user picks, with an AI voice that says it's an AI. Give the reviewer a demo Google account with a verified test phone and a safe number to call (for example your own business line).
-4. **Payments (guideline 3.1.1). Decide before you submit.** Ringo sells $9.99/month through Stripe in a browser, not through In-App Purchase. Apple may say this is a digital service and require IAP. The argument for Stripe is that Ringo makes real phone calls to real businesses, a person-to-person service (3.1.3(e)). Options:
-   - Submit as-is with that argument in the review notes.
-   - Hide the Subscribe button in the iOS app. People subscribe on the web, and the app never mentions it (the "reader"-style approach).
-   - Add StoreKit IAP. This is the most work, and Apple takes 15–30%.
+4. **Payments (guideline 3.1.1).** Apple rejected 1.2.0 (9) for selling through Stripe, so the phone apps now sell only through In-App Purchase (RevenueCat). The web app keeps Stripe, and a subscription from either unlocks calls everywhere. See "In-app subscriptions" below.
 
 ## 4. Android: build, internal testing, Play
 
@@ -125,7 +122,23 @@ npx eas-cli build -p android --profile production     # .aab; EAS creates and ke
 7. Testing, then production:
    - **Personal account:** promote from internal to closed testing with 12+ testers for 14 days, then apply for production.
    - **Organization account:** go straight to production.
-   - Google Play Billing: Play's rules don't require it for services consumed outside the app. Real phone calls count, so Stripe is fine.
+   - Google Play Billing: the Android app sells through Play Billing (RevenueCat), the same as iOS.
+
+## In-app subscriptions (App Store and Google Play)
+
+The app uses `react-native-purchases`; the RevenueCat customer ID is the HoldMeNot user ID. The server re-reads the customer from RevenueCat's REST API on each webhook and right after a purchase (`POST /v1/billing/store/sync`), so the RevenueCat record is the source of truth.
+
+1. **App Store Connect:**
+   - Business: sign the Paid Apps agreement and add bank and tax details. Products can't be bought until this is active.
+   - Your app → Monetization → Subscriptions: create the group "HoldMeNot", then an auto-renewable subscription with product ID `holdmenot_monthly`, 1 month, $9.99. Add a display name, description and review screenshot (the Plan card).
+   - Users and Access → Integrations → In-App Purchase: generate a key (.p8) for RevenueCat.
+2. **Play Console:** set up a payments profile. Monetize → Subscriptions: create `holdmenot_monthly` with a monthly base plan at $9.99. Create a service account with financial access for RevenueCat.
+3. **RevenueCat** (free up to $2.5k/month revenue):
+   - Create a project with an App Store app (bundle `app.ringo.mobile`, upload the .p8) and a Play Store app (package `app.ringo.mobile`, upload the service-account JSON).
+   - Product catalog: entitlement `unlimited`, attach both `holdmenot_monthly` products; offering `default` with a Monthly package.
+4. Run `sh ~/holdmenot-iap-deploy.sh` and paste the secret key and the two public keys. It prints the webhook URL and Authorization value to add in RevenueCat → Integrations → Webhooks, then redeploys the API.
+5. Build new iOS and Android versions (the public keys are built in), and test with a sandbox Apple ID or a Play license tester.
+6. Submit with the subscription attached to the version (App Store: the version page → In-App Purchases and Subscriptions), and reply to App Review that the app now uses In-App Purchase.
 
 ## Releasing updates
 

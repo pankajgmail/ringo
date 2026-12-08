@@ -291,6 +291,9 @@ export class HoldMeNotStack extends Stack {
           // "-" until Stripe is set up (holdmenot-billing-deploy.sh); the API treats "-" as not configured.
           STRIPE_SECRET_KEY: s("STRIPE_SECRET_KEY"),
           STRIPE_WEBHOOK_SECRET: s("STRIPE_WEBHOOK_SECRET"),
+          // App Store / Google Play purchases via RevenueCat. "-" until set up (holdmenot-iap-deploy.sh).
+          REVENUECAT_SECRET_KEY: s("REVENUECAT_SECRET_KEY"),
+          REVENUECAT_WEBHOOK_AUTH: s("REVENUECAT_WEBHOOK_AUTH"),
         },
       },
     });

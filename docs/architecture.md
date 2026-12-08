@@ -119,12 +119,13 @@ Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `au
 
 ## Billing
 
-Stripe is on when `STRIPE_SECRET_KEY` is set. `-` means off, and calls are unlimited.
+Billing is on when Stripe (`STRIPE_SECRET_KEY`) or RevenueCat (`REVENUECAT_SECRET_KEY`) is set. `-` means off; with both off, calls are unlimited. A subscription from either source unlocks calls everywhere.
 
-- **Subscribe:** Settings → Plan opens Stripe Checkout.
+- **Phone apps:** App Store / Google Play In-App Purchase through RevenueCat, never Stripe (Apple 3.1.1). Settings → Plan shows the store price, Subscribe, Restore purchases and Manage (the store's subscription page). `/v1/webhooks/revenuecat` (Authorization header check) and `POST /v1/billing/store/sync` re-read the customer from RevenueCat and save `store_*` on the user.
+- **Web subscribe:** Settings → Plan opens Stripe Checkout.
 - **Manage:** "Manage subscription" opens the Customer Portal.
 - **Webhooks:** `checkout.session.completed` and `customer.subscription.*` update the user's plan.
-- **Account deletion** cancels the subscription.
+- **Account deletion** cancels the Stripe subscription and deletes the RevenueCat customer. Store subscriptions can only be cancelled by the user; the app warns them first.
 
 ## Mobile app (iOS / Android)
 

@@ -58,7 +58,7 @@ Questions or feedback? Tap the star in the app or email holdmenot.support@gmail.
 Meet HoldMeNot. Pick several contacts at once from your phone's contact list and call them now or on a schedule. Your AI assistant also answers missed calls, screens sales calls and blocks spam, can text you by SMS or WhatsApp, and adds booked appointments to Google Calendar. You can also rate the app and send us feedback in a couple of taps.
 
 **App Review notes**
-Sign in with Apple or Google. A demo account isn't needed: new accounts get 5 free calls. To test, tap New call, pick any business number (for example a store's public line), type a request, and watch the live status. HoldMeNot identifies itself as an AI assistant at the start of every call. HoldMeNot is available in the United States only. The optional $9.99/month subscription is bought on the web through Stripe, which guideline 3.1.1(a) allows for the US storefront. It pays for real phone calls placed through a telephone network.
+Sign in with Apple or Google. A demo account isn't needed: new accounts get 5 free calls. To test, tap New call, pick any business number (for example a store's public line), type a request, and watch the live status. HoldMeNot identifies itself as an AI assistant at the start of every call. HoldMeNot is available in the United States only. The optional $9.99/month subscription (HoldMeNot monthly, `holdmenot_monthly`) is an auto-renewable In-App Purchase: Settings → Plan → Subscribe. Restore purchases is on the same card.
 
 ## Google Play
 

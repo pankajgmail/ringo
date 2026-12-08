@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { openHosted, returnUrl } from "@/hosted.ts";
+import { buy, manageInStore, monthlyPackage, restore, storeEnabled, storeName } from "@/store.ts";
 import * as Clipboard from "expo-clipboard";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useApi, type Billing } from "@/api.ts";
@@ -77,8 +78,29 @@ export default function Settings() {
     router.setParams({ billing: undefined });
     return () => clearTimeout(t);
   }, [params.billing]);
+  // Phone apps sell through the App Store / Google Play only (Apple and Google rules). The web app uses Stripe.
+  const native = Platform.OS !== "web";
+  const userId = me.data?.id;
+  const storePkg = useQuery({
+    queryKey: ["store-package", userId], queryFn: () => monthlyPackage(userId!),
+    enabled: native && storeEnabled && !!userId && !!billing.data?.store && !billing.data?.subscribed, staleTime: 10 * 60_000, retry: 1,
+  });
+  /** After a store purchase or restore, ask the server to re-read it right away (the webhook can lag). */
+  const syncStore = async () => {
+    const b = await api.storeSync();
+    qc.setQueryData(["billing"], b);
+    setTimeout(() => qc.invalidateQueries({ queryKey: ["billing"] }), 4000);
+    return b;
+  };
   const subscribe = useMutation({
     mutationFn: async () => {
+      if (native) {
+        const pkg = storePkg.data ?? (await monthlyPackage(userId!));
+        if (!pkg) throw new Error(`The plan isn't available from ${storeName} right now. Please try again later.`);
+        if (!(await buy(userId!, pkg))) return;
+        if ((await syncStore()).subscribed) toast("check-circle", "You're subscribed. Thanks!");
+        return;
+      }
       const returnTo = returnUrl("/settings");
       const q = await openHosted((await api.checkout(returnTo)).url, returnTo);
       if (q?.get("billing") === "success") toast("check-circle", "You're subscribed. Thanks!");
@@ -86,13 +108,28 @@ export default function Settings() {
       setTimeout(() => qc.invalidateQueries({ queryKey: ["billing"] }), 3000);
     },
   });
+  const restorePurchases = useMutation({
+    mutationFn: async () => {
+      await restore(userId!);
+      const b = await syncStore();
+      toast(b.subscribed ? "check-circle" : "alert", b.subscribed ? "Subscription restored" : `No HoldMeNot subscription found on this ${storeName} account`);
+    },
+  });
   const manage = useMutation({
     mutationFn: async () => {
+      if (billing.data?.source === "app_store" || billing.data?.source === "play_store") return manageInStore(billing.data.managementUrl);
       const returnTo = returnUrl("/settings");
       await openHosted((await api.billingPortal(returnTo)).url, returnTo);
       await qc.invalidateQueries({ queryKey: ["billing"] });
     },
   });
+  const b = billing.data;
+  const boughtInStore = b?.source === "app_store" || b?.source === "play_store";
+  /** Can this screen manage the subscription? Store ones anywhere (a link to the store); Stripe ones only on the web. */
+  const canManage = boughtInStore || (!native && b?.source === "stripe");
+  /** Can this screen sell one? Phones: the store, once RevenueCat is set up. Web: Stripe. */
+  const canBuy = native ? storeEnabled && !!b?.store : !!b?.stripe;
+  const priceText = storePkg.data?.product.priceString ?? (b ? fmtPrice(b.priceCents) : "");
   useEffect(() => {
     if (!params.calendar) return;
     if (params.calendar === "connected") { toast("check-circle", "Google Calendar connected"); section.openOnly("calendar"); }
@@ -181,29 +218,41 @@ export default function Settings() {
               {billing.data.subscribed ? (
                 <>
                   <Text style={s.muted}>
-                    Unlimited calls for {fmtPrice(billing.data.priceCents)}/month.{" "}
+                    Unlimited calls.{" "}
                     {billing.data.renewsAt ? (billing.data.cancelAtPeriodEnd ? `Ends ${fmtDate(billing.data.renewsAt)}.` : `Renews ${fmtDate(billing.data.renewsAt)}.`) : ""}
                   </Text>
-                  {billing.data.status === "past_due" ? <Meta style={{ marginTop: 6 }}><Icon name="alert" size={12} color={c.warn} /><MetaText color={c.warn}>Your last payment didn't go through. Update your card to keep calling.</MetaText></Meta> : null}
-                  <Button title="Manage subscription" icon="card" kind="secondary" slim onPress={() => manage.mutate()} busy={manage.isPending} />
+                  {billing.data.status === "past_due" ? <Meta style={{ marginTop: 6 }}><Icon name="alert" size={12} color={c.warn} /><MetaText color={c.warn}>{boughtInStore ? `Your last payment didn't go through. Update your payment method in ${billing.data.source === "app_store" ? "the App Store" : "Google Play"} to keep calling.` : "Your last payment didn't go through. Update your card to keep calling."}</MetaText></Meta> : null}
+                  {canManage ? (
+                    <Button title={boughtInStore ? `Manage in ${billing.data.source === "app_store" ? "App Store" : "Google Play"}` : "Manage subscription"} icon="card" kind="secondary" slim onPress={() => manage.mutate()} busy={manage.isPending} />
+                  ) : billing.data.source === "stripe" ? (
+                    <Text style={[s.meta, { marginTop: 6 }]}>Your subscription is managed on the HoldMeNot website, where you signed up.</Text>
+                  ) : null}
                   {manage.error ? <ErrorBox error={manage.error} /> : null}
                 </>
               ) : (
                 <>
                   <Text style={s.muted}>
                     {billing.data.freeLeft
-                      ? `You have ${billing.data.freeLeft} of ${billing.data.freeCalls} free calls left. After that, HoldMeNot is ${fmtPrice(billing.data.priceCents)}/month for unlimited calls.`
-                      : `You've used your ${billing.data.freeCalls} free calls. Subscribe for ${fmtPrice(billing.data.priceCents)}/month to keep HoldMeNot calling for you.`}
-                    {" "}Cancel anytime. Answering missed calls stays free.
+                      ? `You have ${billing.data.freeLeft} of ${billing.data.freeCalls} free calls left.${canBuy ? ` After that, HoldMeNot monthly is ${priceText}/month for unlimited calls.` : ""}`
+                      : `You've used your ${billing.data.freeCalls} free calls.${canBuy ? ` Subscribe for ${priceText}/month to keep HoldMeNot calling for you.` : ""}`}
+                    {" "}Answering missed calls stays free.
                   </Text>
-                  <Button title={`Subscribe, ${fmtPrice(billing.data.priceCents)}/month`} icon="card" onPress={() => subscribe.mutate()} busy={subscribe.isPending} />
-                  <Meta style={{ justifyContent: "center", marginTop: 6 }}><Icon name="shield" size={12} color={c.muted} /><MetaText>Secure payment by Stripe. HoldMeNot never sees your card.</MetaText></Meta>
-                  <Text style={[s.meta, { textAlign: "center", marginTop: 6, lineHeight: 17 }]}>
-                    HoldMeNot monthly renews automatically at {fmtPrice(billing.data.priceCents)} each month until you cancel. Cancel anytime in Manage subscription; you keep access until the end of the paid month.{" "}
-                    <Text accessibilityRole="link" style={{ color: c.primaryText }} onPress={() => Linking.openURL(`${config.webUrl}/terms.html`)}>Terms</Text> ·{" "}
-                    <Text accessibilityRole="link" style={{ color: c.primaryText }} onPress={() => Linking.openURL(`${config.webUrl}/privacy.html`)}>Privacy</Text>
-                  </Text>
-                  {subscribe.error ? <ErrorBox error={subscribe.error} /> : null}
+                  {canBuy ? (
+                    <>
+                      <Button title={`Subscribe, ${priceText}/month`} icon="card" onPress={() => subscribe.mutate()} busy={subscribe.isPending} disabled={native && storePkg.isLoading} />
+                      <Meta style={{ justifyContent: "center", marginTop: 6 }}><Icon name="shield" size={12} color={c.muted} /><MetaText>{native ? `Payment through your ${storeName} account.` : "Secure payment by Stripe. HoldMeNot never sees your card."}</MetaText></Meta>
+                      <Text style={[s.meta, { textAlign: "center", marginTop: 6, lineHeight: 17 }]}>
+                        {native
+                          ? `HoldMeNot monthly: unlimited calls, 1 month, auto-renewing. ${priceText} is charged to your ${storeName} account when you confirm, and renews each month unless you cancel at least 24 hours before the end of the period. Manage or cancel anytime in your ${storeName} account settings.`
+                          : `HoldMeNot monthly renews automatically at ${priceText} each month until you cancel. Cancel anytime in Manage subscription; you keep access until the end of the paid month.`}{" "}
+                        <Text accessibilityRole="link" style={{ color: c.primaryText }} onPress={() => Linking.openURL(`${config.webUrl}/terms.html`)}>Terms of Use</Text> ·{" "}
+                        <Text accessibilityRole="link" style={{ color: c.primaryText }} onPress={() => Linking.openURL(`${config.webUrl}/privacy.html`)}>Privacy Policy</Text>
+                      </Text>
+                      {native ? <Button title="Restore purchases" icon="back" kind="ghost" slim onPress={() => restorePurchases.mutate()} busy={restorePurchases.isPending} /> : null}
+                      {subscribe.error ? <ErrorBox error={subscribe.error} /> : null}
+                      {restorePurchases.error ? <ErrorBox error={restorePurchases.error} /> : null}
+                    </>
+                  ) : null}
                 </>
               )}
             </Acc>
@@ -326,7 +375,7 @@ export default function Settings() {
             <Text style={[s.meta, { textAlign: "center" }]}>HoldMeNot {Constants.expoConfig?.version ?? ""}</Text>
             <Button title="Sign out" icon="back" kind="ghost" onPress={signOut} />
             <Button title="Delete my account" icon="trash" kind="danger" busy={delMe.isPending}
-              onPress={async () => { if (await confirm("This permanently deletes your profile, call history, messages and recordings. It can't be undone.")) delMe.mutate(); }} />
+              onPress={async () => { if (await confirm(`This permanently deletes your profile, call history, messages and recordings. It can't be undone.${boughtInStore && b?.subscribed ? ` Deleting your account doesn't cancel your ${b.source === "app_store" ? "App Store" : "Google Play"} subscription: cancel it in your ${b.source === "app_store" ? "Apple ID" : "Google Play"} settings first.` : ""}`)) delMe.mutate(); }} />
             {delMe.error ? <ErrorBox error={delMe.error} /> : null}
           </Acc>
         </ScrollView>

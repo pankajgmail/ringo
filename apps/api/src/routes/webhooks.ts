@@ -5,7 +5,8 @@ import { env } from "../env.ts";
 import { audit } from "../lib/audit.ts";
 import { HELP_TEXT, forgetMessages, keyword, parseReply, validTwilio } from "../services/messaging.ts";
 import { publish } from "../services/live.ts";
-import { handleStripeEvent, stripe } from "../services/billing.ts";
+import { timingSafeEqual } from "node:crypto";
+import { handleStoreEvent, handleStripeEvent, stripe } from "../services/billing.ts";
 import { checkText, describe } from "../lib/moderation.ts";
 import { BLOCKED_MESSAGE, blockUser } from "../lib/blocking.ts";
 
@@ -90,6 +91,17 @@ export async function webhookRoutes(app: FastifyInstance) {
       return reply.code(400).send({ error: "bad signature" });
     }
     await handleStripeEvent(event);
+    return { received: true };
+  });
+
+  /** RevenueCat (App Store / Google Play purchases). Checked against the Authorization value set on the webhook. */
+  app.post("/v1/webhooks/revenuecat", { config: { rateLimit: false } }, async (req, reply) => {
+    if (!env.REVENUECAT_SECRET_KEY || !env.REVENUECAT_WEBHOOK_AUTH) return reply.code(503).send({ error: "in-app purchases off" });
+    const got = Buffer.from(String(req.headers.authorization ?? "").replace(/^Bearer\s+/i, ""));
+    const want = Buffer.from(env.REVENUECAT_WEBHOOK_AUTH.replace(/^Bearer\s+/i, ""));
+    if (got.length !== want.length || !timingSafeEqual(got, want)) return reply.code(401).send({ error: "bad authorization" });
+    const event = (req.body as { event?: Parameters<typeof handleStoreEvent>[0] } | undefined)?.event;
+    if (event) await handleStoreEvent(event);
     return { received: true };
   });
 }
