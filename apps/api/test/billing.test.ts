@@ -54,7 +54,7 @@ describe("free calls and subscription", () => {
 describe("App Store and Google Play subscriptions", () => {
   const day = 86_400_000;
   const rc = (ent: Record<string, unknown> | null, sub: Record<string, unknown> = {}) => ({
-    entitlements: ent ? { unlimited: { product_identifier: "holdmenot_monthly", ...ent } } : {},
+    entitlements: ent ? { holdmenot_pro: { product_identifier: "holdmenot_monthly", ...ent } } : {},
     subscriptions: { holdmenot_monthly: { store: "app_store", unsubscribe_detected_at: null, billing_issues_detected_at: null, ...sub } },
     management_url: "https://apps.apple.com/account/subscriptions",
   }) as never;

@@ -44,7 +44,7 @@ const Env = z
     REVENUECAT_SECRET_KEY: optional,
     REVENUECAT_WEBHOOK_AUTH: optional,
     /** RevenueCat entitlement that unlocks unlimited calls. */
-    REVENUECAT_ENTITLEMENT: z.string().default("unlimited"),
+    REVENUECAT_ENTITLEMENT: z.string().default("holdmenot_pro"),
     /** Google Places API (New) key for business search. Empty: only the built-in national brands are searchable. */
     GOOGLE_PLACES_API_KEY: z.string().default(""),
     /** Google OAuth web client used to connect Google Calendar (the same client Cognito uses for sign-in). */

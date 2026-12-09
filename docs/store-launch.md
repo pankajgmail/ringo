@@ -152,7 +152,7 @@ The app uses `react-native-purchases`; the RevenueCat customer ID is the HoldMeN
 2. **Play Console:** set up a payments profile. Monetize → Subscriptions: create `holdmenot_monthly` with a monthly base plan at $9.99. Create a service account with financial access for RevenueCat.
 3. **RevenueCat** (free up to $2.5k/month revenue):
    - Create a project with an App Store app (bundle `com.holdmenot.app`, upload the .p8) and a Play Store app (package `app.ringo.mobile`, upload the service-account JSON).
-   - Product catalog: entitlement `unlimited`, attach both `holdmenot_monthly` products; offering `default` with a Monthly package.
+   - Product catalog: entitlement `holdmenot_pro`, attach both `holdmenot_monthly` products; offering `default` with a Monthly package.
 4. Run `sh ~/holdmenot-iap-deploy.sh` and paste the secret key and the two public keys. It prints the webhook URL and Authorization value to add in RevenueCat → Integrations → Webhooks, then redeploys the API.
 5. Build new iOS and Android versions (the public keys are built in), and test with a sandbox Apple ID or a Play license tester.
 6. Submit with the subscription attached to the version (App Store: the version page → In-App Purchases and Subscriptions), and reply to App Review that the app now uses In-App Purchase.
