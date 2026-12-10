@@ -117,6 +117,6 @@ for (const f of readdirSync(join(root, "src/pages")).filter((f) => f.endsWith(".
   n++;
   console.log("built", out.replace(pub, "public"));
 }
-const urls = NAV.map((x) => x.href).concat(["/privacy.html", "/terms.html"]);
+const urls = NAV.map((x) => x.href).concat(["/privacy.html", "/terms.html", "/delete-account.html"]);
 writeFileSync(join(pub, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${ORIGIN}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 console.log(`${n} pages + sitemap.xml`);
