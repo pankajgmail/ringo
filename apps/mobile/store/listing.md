@@ -54,7 +54,7 @@ Your contact list stays on your phone; only the people you choose to call are se
 PRICING
 Your first 5 calls are free. After that, HoldMeNot monthly is $9.99 a month for unlimited calls, billed to your App Store or Google Play account. It renews automatically unless you cancel at least 24 hours before the end of the period; manage or cancel in your account settings.
 
-Terms of Use: https://holdmenot.com/terms.html
+Terms of Use (EULA): https://holdmenot.com/terms.html
 Privacy Policy: https://holdmenot.com/privacy.html
 
 Questions or feedback? Tap the star in the app or email holdmenot.support@gmail.com.
