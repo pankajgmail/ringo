@@ -52,7 +52,7 @@ PRIVATE BY DESIGN
 Your contact list stays on your phone; only the people you choose to call are sent to HoldMeNot. It doesn't track you or sell your data, and you can delete your account and data at any time from Settings.
 
 PRICING
-Your first 5 calls are free. After that, HoldMeNot monthly is $9.99 a month for unlimited calls, billed to your App Store or Google Play account. It renews automatically unless you cancel at least 24 hours before the end of the period; manage or cancel in your account settings.
+Your first 5 calls are free. After that, HoldMeNot monthly is $9.99 a month for unlimited calls, billed to your Apple Account. It renews automatically unless you cancel at least 24 hours before the end of the current period; manage or cancel any time in your Apple Account settings.
 
 Terms of Use (EULA): https://holdmenot.com/terms.html
 Privacy Policy: https://holdmenot.com/privacy.html
@@ -74,7 +74,7 @@ HoldMeNot: AI Phone Assistant
 Your AI assistant calls businesses, waits on hold and answers your missed calls.
 
 **Full description** (4000)
-Use the same text as the App Store description above.
+Use the same text as the App Store description above, but in PRICING change "billed to your Apple Account" to "billed to your Google Play account" and "Apple Account settings" to "Google Play subscriptions".
 
 **Tags** (pick up to 5 in Play Console): Productivity, Personal assistant, Communication
 
