@@ -33,7 +33,7 @@ const APPLE = '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true
 const PLAY = '<svg viewBox="0 0 40 44" width="26" height="28" aria-hidden="true"><path fill="#34d399" d="M2 2v40l21-20z"/><path fill="#60a5fa" d="M2 42l21-20 6 6z"/><path fill="#fbbf24" d="M2 2l27 14-6 6z"/><path fill="#f87171" d="M29 16l9 5c2 1 2 1 0 2l-9 5-6-6z"/></svg>';
 const STORES = `<div class="stores">
   <a class="store" href="https://apps.apple.com/us/app/id6838868291" rel="noopener" aria-label="Download HoldMeNot on the App Store">${APPLE}<span><small>Download on the</small><b>App Store</b></span></a>
-  <a class="store" href="https://play.google.com/store/apps/details?id=app.ringo.mobile" rel="noopener" aria-label="Get HoldMeNot on Google Play">${PLAY}<span><small>Get it on</small><b>Google Play</b></span></a>
+  <a class="store" href="https://play.google.com/store/apps/details?id=com.holdmenot.app" rel="noopener" aria-label="Get HoldMeNot on Google Play">${PLAY}<span><small>Get it on</small><b>Google Play</b></span></a>
 </div>`;
 const CTA = `<section class="cta"><div class="wrap center reveal">
   <img src="/media/icon.svg" alt="" width="72" height="72" loading="lazy">

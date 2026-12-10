@@ -149,7 +149,7 @@
       }
     },
     "android": {
-      "package": "app.ringo.mobile",
+      "package": "com.holdmenot.app",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-foreground.png",
         "backgroundImage": "./assets/android-background.png",

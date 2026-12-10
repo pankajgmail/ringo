@@ -132,7 +132,7 @@ Billing is on when Stripe (`STRIPE_SECRET_KEY`) or RevenueCat (`REVENUECAT_SECRE
 | Area | Detail |
 |---|---|
 | Builds | EAS profiles: `development` (dev client), `preview` (internal; APK on Android), `production` (App Store / Play; AAB). Build numbers auto-increment from remote app versions. `eas submit` uploads to App Store Connect and to the Play internal track as a draft. |
-| Identity | iOS `com.holdmenot.app`, Android `app.ringo.mobile` (Play package names can't change), scheme `ringo`, version 1.2.0. |
+| Identity | iOS `com.holdmenot.app`, Android `com.holdmenot.app` (new Play app; the old app.ringo.mobile is retired), scheme `ringo`, version 1.2.0. |
 | Icons | Opaque 1024 px store icon; Android adaptive icon (foreground, background, monochrome); white notification icon; splash on `#0b0f1a` via `expo-splash-screen`. |
 | Push | Expo push → APNs / FCM. High-priority Android channel `calls`. Tapping a notification opens the call or In Call, including from a cold start. |
 | Permissions | Contacts (to pick a business) and notifications. Android blocks microphone, camera, location, phone state and similar. iOS privacy manifest: no tracking. |

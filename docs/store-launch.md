@@ -6,7 +6,7 @@ Both apps are the same Expo code as the web app (`apps/mobile`). EAS builds them
 |---|---|
 | App name | HoldMeNot (store name "HoldMeNot: AI Phone Assistant") |
 | Bundle ID (iOS) | `com.holdmenot.app`: a new App Store Connect app. The old "Ringo/RingVo" app (`app.ringo.mobile`, 6838868291) is retired. |
-| Package (Android) | `app.ringo.mobile` (unchanged: a Play package name can never be changed) |
+| Package (Android) | `com.holdmenot.app`: a new Play Console app. The old "Ringo" Play app (`app.ringo.mobile`) is retired. |
 | Version | 1.2.0. Build numbers come from EAS (`appVersionSource: remote`, `autoIncrement`). |
 | Privacy policy | `https://holdmenot.com/privacy.html` |
 | Terms (EULA) | `https://holdmenot.com/terms.html` |
@@ -102,7 +102,7 @@ npx eas-cli build -p android --profile production     # .aab; EAS creates and ke
 ```
 
 1. **Push (FCM v1)**:
-   - In Firebase console, add a project and an Android app with package `app.ringo.mobile`.
+   - In Firebase console, add a project and an Android app with package `com.holdmenot.app`.
    - Go to **Project settings → Service accounts → Generate new private key**.
    - Run `npx eas-cli credentials -p android`, then choose production → Google Service Account → *Push Notifications (FCM V1)*, and upload the JSON.
    - In the same Firebase app, download **`google-services.json`** and save it as `apps/mobile/google-services.json`. Then set `android.googleServicesFile` to `./google-services.json` in `app.json`. Android can't get a push token without it. The file only identifies the Firebase app (it isn't a secret), so it's committed.
@@ -151,7 +151,7 @@ The app uses `react-native-purchases`; the RevenueCat customer ID is the HoldMeN
    - Users and Access → Integrations → In-App Purchase: generate a key (.p8) for RevenueCat.
 2. **Play Console:** set up a payments profile. Monetize → Subscriptions: create `holdmenot_monthly` with a monthly base plan at $9.99. Create a service account with financial access for RevenueCat.
 3. **RevenueCat** (free up to $2.5k/month revenue):
-   - Create a project with an App Store app (bundle `com.holdmenot.app`, upload the .p8) and a Play Store app (package `app.ringo.mobile`, upload the service-account JSON).
+   - Create a project with an App Store app (bundle `com.holdmenot.app`, upload the .p8) and a Play Store app (package `com.holdmenot.app`, upload the service-account JSON).
    - Product catalog: entitlement `holdmenot_pro`, attach both `holdmenot_monthly` products; offering `default` with a Monthly package.
 4. Run `sh ~/holdmenot-iap-deploy.sh` and paste the secret key and the two public keys. It prints the webhook URL and Authorization value to add in RevenueCat → Integrations → Webhooks, then redeploys the API.
 5. Build new iOS and Android versions (the public keys are built in), and test with a sandbox Apple ID or a Play license tester.

@@ -10,7 +10,7 @@ Copy and paste these into App Store Connect and Google Play Console. `check.py` 
 - Category: Productivity (secondary on iOS: Business)
 - Price: Free (5 free calls, then a $9.99/month subscription)
 - Availability: United States only (HoldMeNot phone numbers are US numbers)
-- iOS bundle ID: `com.holdmenot.app` · Android package: `app.ringo.mobile`
+- iOS bundle ID: `com.holdmenot.app` · Android package: `com.holdmenot.app`
 - In-app subscription: `holdmenot_monthly`, 1 month, $9.99, auto-renewable (App Store and Google Play)
 
 ## App Store (iOS)
