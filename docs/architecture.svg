@@ -14,28 +14,28 @@
   </style>
 </defs>
 <rect width="1600" height="1240" fill="#f8fafc"/>
-<text x="40" y="50" font-size="26" font-weight="800" fill="#0f172a">Ringo — current architecture</text>
-<text x="40" y="74" class="s">AI assistant that calls businesses for you and answers calls you miss · iOS, Android and web · Nov 24, 2026</text>
+<text x="40" y="50" font-size="26" font-weight="800" fill="#0f172a">HoldMeNot — current architecture</text>
+<text x="40" y="74" class="s">AI assistant that calls businesses for you and answers calls you miss · iOS, Android and web · Dec 10, 2026</text>
 
 <!-- AWS frame -->
 <rect x="320" y="90" width="860" height="1010" rx="14" fill="#fffbf5" stroke="#f59e0b" stroke-dasharray="8 5"/>
-<text x="340" y="114" class="l" fill="#b45309">AWS · us-east-2 · CDK stack Ringo-dev</text>
+<text x="340" y="114" class="l" fill="#b45309">AWS · us-east-2 · CDK stacks Ringo-dev (API) · RingVo-site (holdmenot.com)</text>
 
 <!-- You -->
 <rect x="40" y="140" width="250" height="130" rx="10" class="u" stroke-width="2.2"/>
-<text x="56" y="168" class="t">Ringo app</text>
+<text x="56" y="168" class="t">HoldMeNot app</text>
 <text x="56" y="190" class="s">iOS · Android · web, one Expo codebase</text>
 <text x="56" y="208" class="s">expo-router · TanStack Query</text>
-<text x="56" y="226" class="s">App Store + Google Play via EAS</text>
+<text x="56" y="226" class="s">com.holdmenot.app · EAS Build/Submit</text>
 <text x="56" y="244" class="s">Keychain/Keystore tokens · push</text>
 <text x="56" y="262" class="s">Out Call · In Call · Settings · Feedback</text>
 
 <rect x="40" y="300" width="250" height="110" rx="10" class="u"/>
 <text x="56" y="328" class="t">Your phone</text>
 <text x="56" y="350" class="s">Conditional call forwarding</text>
-<text x="56" y="368" class="s">SMS / WhatsApp: answer Ringo's</text>
+<text x="56" y="368" class="s">SMS / WhatsApp: answer HoldMeNot's</text>
 <text x="56" y="386" class="s">mid-call questions by text</text>
-<text x="56" y="404" class="s">Conference-in: Ringo rings you</text>
+<text x="56" y="404" class="s">Conference-in: we ring you</text>
 
 <rect x="40" y="440" width="250" height="420" rx="10" class="bg"/>
 <text x="56" y="465" class="l">Out call</text>
@@ -48,16 +48,16 @@
 <text x="56" y="595" class="s">6. Outcome, savings, transcript saved;</text>
 <text x="56" y="613" class="s">    appointment → Google Calendar</text>
 <text x="56" y="645" class="l">In call (missed calls)</text>
-<text x="56" y="667" class="s">Carrier forwards → your Ringo number</text>
+<text x="56" y="667" class="s">Carrier forwards → HoldMeNot number</text>
 <text x="56" y="685" class="s">→ inbound agent takes a message,</text>
 <text x="56" y="703" class="s">asks sales callers value / price /</text>
 <text x="56" y="721" class="s">deadline, blocks spam → In Call + push</text>
 <text x="56" y="753" class="l">Account</text>
 <text x="56" y="775" class="s">Google or Apple sign-in, no passwords</text>
-<text x="56" y="793" class="s">Stripe Checkout + Portal for the plan</text>
+<text x="56" y="793" class="s">Plan: in-app (RevenueCat); web Stripe</text>
 <text x="56" y="811" class="s">Star feedback → admin dashboard</text>
 <text x="56" y="829" class="s">Delete account: hard delete, cascades</text>
-<text x="56" y="847" class="s">to Retell, Twilio, Stripe, Cognito</text>
+<text x="56" y="847" class="s">to Retell, Twilio, billing, Cognito</text>
 
 <!-- Edge -->
 <rect x="350" y="140" width="250" height="110" rx="10" class="w"/>
@@ -70,6 +70,10 @@
 <text x="366" y="318" class="t">S3 · web</text>
 <text x="366" y="340" class="s">Web app (static export)</text>
 <text x="366" y="357" class="s">privacy.html · terms.html</text>
+<rect x="620" y="290" width="280" height="90" rx="10" class="w"/>
+<text x="636" y="318" class="t">S3 + CloudFront · site</text>
+<text x="636" y="340" class="s">holdmenot.com (ringvo.me redirects)</text>
+<text x="636" y="357" class="s">marketing · legal · delete-account</text>
 <rect x="650" y="140" width="250" height="110" rx="10" class="w"/>
 <text x="666" y="168" class="t">Cognito user pool</text>
 <text x="666" y="190" class="s">Hosted UI · Google + Apple</text>
@@ -87,11 +91,11 @@
 <rect x="620" y="460" width="510" height="280" rx="10" class="w" stroke-width="2.2"/>
 <text x="636" y="488" class="t">ECS Fargate (ARM64, 1 task) · Fastify API</text>
 <text x="636" y="514" class="s">• /v1/me · /v1/calls · /v1/in-calls · /v1/places · /v1/savings</text>
-<text x="636" y="536" class="s">• /v1/billing (Stripe) · /v1/calendar (Google) · /v1/feedback · /v1/admin</text>
+<text x="636" y="536" class="s">• /v1/billing (+ /store/sync) · /v1/calendar · /v1/feedback · /v1/admin</text>
 <text x="636" y="558" class="s">• /v1/live WebSocket: call stage, transcript, ask prompts</text>
 <text x="636" y="580" class="s">• /retell/webhook · /retell/inbound · /retell/tools/* (signed)</text>
 <text x="636" y="602" class="s">   ask_user · wait_for_answer · check_calendar · report_status</text>
-<text x="636" y="624" class="s">• /v1/webhooks/twilio/message (SMS/WhatsApp, STOP/HELP) · /stripe</text>
+<text x="636" y="624" class="s">• /v1/webhooks/twilio/message (STOP/HELP) · /stripe · /revenuecat</text>
 <text x="636" y="646" class="s">• pg-boss dialer: queue, priority, schedule, retries</text>
 <text x="636" y="668" class="s">• Expo push sender · Twilio Verify · per-user numbers</text>
 <text x="636" y="690" class="s">• Drizzle ORM · zod schemas shared with the app</text>
@@ -104,7 +108,7 @@
 <rect x="380" y="800" width="200" height="90" rx="10" class="w"/>
 <text x="396" y="828" class="t">NAT gateway</text>
 <text x="396" y="850" class="s">egress to Retell, Twilio,</text>
-<text x="396" y="867" class="s">Stripe, Google, Expo</text>
+<text x="396" y="867" class="s">RevenueCat, Stripe, Google…</text>
 
 <!-- Bottom AWS services -->
 <rect x="350" y="960" width="180" height="100" rx="10" class="w"/>
@@ -118,7 +122,7 @@
 <text x="766" y="988" class="t">SSM Parameters</text>
 <text x="766" y="1010" class="s">/ringo/dev/* secrets</text>
 <text x="766" y="1028" class="s">Retell, Twilio, Stripe,</text>
-<text x="766" y="1046" class="s">Google</text>
+<text x="766" y="1046" class="s">RevenueCat, Google</text>
 <rect x="950" y="960" width="200" height="100" rx="10" class="w"/>
 <text x="966" y="988" class="t">CloudWatch</text>
 <text x="966" y="1010" class="s">Logs · Container Insights</text>
@@ -139,14 +143,15 @@
 <text x="1236" y="384" class="s">Post-call analysis · says it's an AI</text>
 <rect x="1220" y="440" width="340" height="130" rx="10" class="x"/>
 <text x="1236" y="468" class="t">Twilio</text>
-<text x="1236" y="490" class="s">Ringo numbers · Elastic SIP trunk ↔ Retell</text>
+<text x="1236" y="490" class="s">HoldMeNot numbers · SIP trunk ↔ Retell</text>
 <text x="1236" y="508" class="s">Verify: SMS codes for your phone</text>
 <text x="1236" y="526" class="s">Messaging: SMS (A2P 10DLC) + WhatsApp</text>
 <text x="1236" y="544" class="s">replies → /v1/webhooks/twilio/message</text>
 <rect x="1220" y="600" width="340" height="100" rx="10" class="x"/>
-<text x="1236" y="628" class="t">Stripe</text>
-<text x="1236" y="650" class="s">$9.99/month after 5 free calls</text>
-<text x="1236" y="668" class="s">Checkout · Customer Portal · webhooks</text>
+<text x="1236" y="628" class="t">Billing · $9.99/mo after 5 free calls</text>
+<text x="1236" y="650" class="s">Phones: App Store / Google Play In-App</text>
+<text x="1236" y="668" class="s">Purchase via RevenueCat (holdmenot_pro)</text>
+<text x="1236" y="686" class="s">Web: Stripe Checkout + Customer Portal</text>
 <rect x="1220" y="730" width="340" height="100" rx="10" class="x"/>
 <text x="1236" y="758" class="t">Expo push → APNs / FCM</text>
 <text x="1236" y="780" class="s">"Decision needed", messages, results</text>

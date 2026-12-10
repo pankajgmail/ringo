@@ -1,9 +1,9 @@
 # Architecture
 
-Last updated Nov 24, 2026. Diagram: [architecture.svg](architecture.svg) / [architecture.png](architecture.png).
+Last updated Dec 10, 2026. Diagram: [architecture.svg](architecture.svg) / [architecture.png](architecture.png).
 
 ```
- Ringo app: iOS · Android · web (one Expo codebase, apps/mobile)
+ HoldMeNot app: iOS · Android · web (one Expo codebase, apps/mobile)
    │ HTTPS + Cognito ID token     ▲ WebSocket /v1/live     ▲ Expo push → APNs / FCM ("calls" channel)
    ▼                              │                        │
  CloudFront ── S3 (web app, privacy.html, terms.html)
@@ -15,11 +15,16 @@ Last updated Nov 24, 2026. Diagram: [architecture.svg](architecture.svg) / [arch
    │
    ├── Retell AI ── SIP ── Twilio Elastic SIP trunk ── PSTN   (outbound + forwarded inbound calls)
    ├── Twilio Verify (phone codes) · Twilio Messaging (SMS / WhatsApp asks and replies)
-   ├── Stripe (Checkout, Customer Portal, webhooks)
+   ├── RevenueCat ── App Store / Google Play In-App Purchase (phone apps; webhook + REST re-read)
+   ├── Stripe (web only: Checkout, Customer Portal, webhooks)
    └── Google (Places search, Calendar free/busy + events)
 ```
 
-AWS account `334076860223`, region `us-east-2`, CDK stack `Ringo-<stage>` (`infra/lib/ringo-stack.ts`).
+AWS account `334076860223` (CLI profile `holdmenot`), region `us-east-2`. CDK stacks keep their original IDs so CDK doesn't replace live resources: `Ringo-<stage>` for the API (`infra/lib/ringo-stack.ts`, class `HoldMeNotStack`) and `RingVo-site` for the marketing site.
+
+The marketing site (`apps/site`, static, `build.mjs`) is served from its own S3 + CloudFront at **holdmenot.com**; www.holdmenot.com, ringvo.me and www.ringvo.me redirect there. It hosts `privacy.html`, `terms.html` and `delete-account.html` (the Google Play account deletion page). The web app and API stay on `dhab8f4nxogwy.cloudfront.net`.
+
+The product is HoldMeNot. Some code identifiers still say Ringo (`MAX_RINGO_NUMBERS`, the `ringo` URL scheme, SSM path `/ringo/dev/*`, the EAS project slug); they aren't user-visible.
 
 ## Components
 
@@ -38,9 +43,9 @@ AWS account `334076860223`, region `us-east-2`, CDK stack `Ringo-<stage>` (`infr
 | `services/retell.ts` | Retell client, webhook signature check |
 | `services/live.ts` | In-memory WebSocket hub and ask waiters; Expo push (`channelId: "calls"`) |
 | `services/messaging.ts` | Twilio SMS/WhatsApp send, reply parsing, STOP/HELP/START keywords, message cleanup |
-| `services/billing.ts` | Free-call allowance, Stripe Checkout and Portal, subscription webhooks |
+| `services/billing.ts` | Free-call allowance; Stripe Checkout, Portal and webhooks (web); RevenueCat sync (`storeFields`, `syncStore`, `handleStoreEvent`) for App Store / Play |
 | `services/calendar.ts` | Google OAuth connect, free/busy, add event, disconnect |
-| `services/numbers.ts` | Buys and releases per-user Ringo numbers on the SIP trunk and imports them into Retell (cap `MAX_RINGO_NUMBERS`) |
+| `services/numbers.ts` | Buys and releases per-user HoldMeNot numbers on the SIP trunk and imports them into Retell (cap `MAX_RINGO_NUMBERS`) |
 | `lib/auth.ts` | Cognito JWT check; Google or Apple identity with a verified email |
 | `lib/crypto.ts` | KMS envelope encryption (AES-256-GCM, AAD bound to user + field) |
 | `lib/safety.ts` | `checkDialable`: US/CA only, no N11, 900/976 or 555-01xx |
@@ -54,20 +59,22 @@ AWS account `334076860223`, region `us-east-2`, CDK stack `Ringo-<stage>` (`infr
 | `GET /health` | Load balancer check |
 | `GET/PUT/DELETE /v1/me`, `PUT /v1/me/preferences` | Profile, preferences (ask mode, text mode, calendar), account deletion |
 | `POST /v1/me/phone/verify`, `/v1/me/phone/check` | Twilio Verify SMS code |
-| `POST /v1/me/number`, `PUT /v1/me/forwarding` | Personal Ringo number; call-forwarding state |
+| `POST /v1/me/number`, `PUT /v1/me/forwarding` | Personal HoldMeNot number; call-forwarding state |
 | `POST /v1/push-tokens` | Expo push token registration |
 | `GET/POST /v1/calls`, `GET /v1/calls/:id`, `POST …/cancel`, `…/repeat`, `…/asks/:askId` | Out calls and answers to mid-call questions |
-| `GET /v1/in-calls`, `POST /v1/in-calls/:id/callback` | Screened inbound calls; "Ringo calls back" |
+| `GET /v1/in-calls`, `POST /v1/in-calls/:id/callback` | Screened inbound calls; "HoldMeNot calls back" |
 | `GET /v1/savings`, `GET /v1/places` | Money saved; business search (Google Places + built-in brands) |
 | `POST /v1/calendar/connect`, `GET /v1/calendar/callback`, `DELETE /v1/calendar` | Google Calendar link |
-| `GET /v1/billing`, `POST /v1/billing/checkout`, `POST /v1/billing/portal` | Plan and payment |
+| `GET /v1/billing`, `POST /v1/billing/checkout`, `POST /v1/billing/portal` | Plan; Stripe checkout and portal (web) |
+| `POST /v1/billing/store/sync` | Re-reads the user's RevenueCat customer right after a store purchase or restore (30/h) |
 | `POST /v1/feedback`, `GET /v1/admin/stats` | Star rating + comment; admin dashboard (`ADMIN_EMAILS`) |
 | `GET /v1/live` (WebSocket) | Call stage, transcript lines, asks |
 | `POST /v1/webhooks/twilio/message` | SMS/WhatsApp replies (Twilio signature checked) |
 | `POST /v1/webhooks/stripe` | Subscription events (Stripe signature checked) |
+| `POST /v1/webhooks/revenuecat` | App Store / Play subscription events (Authorization header, constant-time compare); 503 when in-app purchase is off |
 | `POST /retell/webhook`, `/retell/inbound`, `/retell/tools/*` | Retell call events, inbound routing, mid-call tools (Retell signature checked) |
 
-Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `audit_log`, plus the `pgboss` schema.
+Tables: `users` (including `store_*` subscription columns, migration 0009), `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `audit_log`, plus the `pgboss` schema.
 
 ## Outbound call
 
@@ -75,7 +82,7 @@ Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `au
 2. **Dial.** The dialer checks the per-user limit (2 at once) and the monthly budget. It picks the outbound or booking agent, then calls `retell.call.createPhoneCall` with dynamic variables and `metadata.outCallId`.
 3. **Tools during the call:**
    - `report_status`: stage (menu, hold, talk) and a note, pushed live to the app.
-   - `ask_user`: a decision (approve an offer), a texted code, or information Ringo never stores (account number, PIN).
+   - `ask_user`: a decision (approve an offer), a texted code, or information HoldMeNot never stores (account number, PIN).
      - The API writes an `asks` row, publishes it on the WebSocket and sends a push. With "Text me" on, it also sends an SMS or WhatsApp message.
      - Each tool request returns within 50 s, because the Retell tool timeout is 58 s and CloudFront cuts requests off at 60 s. With no answer yet, the agent gets `still_waiting` plus an `ask_id`. It keeps the rep engaged and calls `wait_for_answer`.
      - Wait limits: decisions 50 s (2 min by text); codes and info 2 min (`INFO_WAIT_MS`).
@@ -89,7 +96,7 @@ Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `au
 
 ## Inbound call
 
-1. The user gets a personal Ringo number (`POST /v1/me/number`). On the Forwarding screen they turn on conditional call forwarding with their carrier's codes. Calls they don't answer within about 5 rings go to Ringo.
+1. The user gets a personal HoldMeNot number (`POST /v1/me/number`). On the Forwarding screen they turn on conditional call forwarding with their carrier's codes. Calls they don't answer within about 5 rings go to HoldMeNot.
 2. `/retell/inbound` maps the dialed number to its user and returns dynamic variables.
 3. The inbound agent greets the caller as the user's assistant:
    - It takes a message and a callback number.
@@ -99,11 +106,11 @@ Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `au
    - Type: `important`, `message`, `sales` or `spam`.
    - The summary, and the offer fields for sales calls.
 
-   The user gets a push for everything but spam. "Ringo calls back" turns a message into an out call.
+   The user gets a push for everything but spam. "HoldMeNot calls back" turns a message into an out call.
 
 ## Text replies (SMS / WhatsApp)
 
-- **Senders:** questions go out from `TWILIO_SMS_FROM` (default: the Ringo number) or `TWILIO_WHATSAPP_FROM`, which is the Twilio sandbox until a WhatsApp Business sender is approved.
+- **Senders:** questions go out from `TWILIO_SMS_FROM` (default: the HoldMeNot number) or `TWILIO_WHATSAPP_FROM`, which is the Twilio sandbox until a WhatsApp Business sender is approved.
 - **Replies:** they arrive at `/v1/webhooks/twilio/message`, are matched by phone number to the open ask, and are parsed:
   - 1/yes accepts.
   - 2/no declines and counters.
@@ -119,40 +126,52 @@ Tables: `users`, `out_calls`, `asks`, `in_calls`, `feedback`, `push_tokens`, `au
 
 ## Billing
 
-Billing is on when Stripe (`STRIPE_SECRET_KEY`) or RevenueCat (`REVENUECAT_SECRET_KEY`) is set. `-` means off; with both off, calls are unlimited. A subscription from either source unlocks calls everywhere.
+5 free calls, then **HoldMeNot monthly**, $9.99/month for unlimited calls. Billing is on when Stripe (`STRIPE_SECRET_KEY`) or RevenueCat (`REVENUECAT_SECRET_KEY` + `REVENUECAT_WEBHOOK_AUTH`) is set; `-` in SSM means off, and with both off calls are unlimited. A subscription from either source unlocks calls everywhere (`isSubscribed` = Stripe paying, or `store_expires_at` in the future).
 
-- **Phone apps:** App Store / Google Play In-App Purchase through RevenueCat, never Stripe (Apple 3.1.1). Settings → Plan shows the store price, Subscribe, Restore purchases and Manage (the store's subscription page). `/v1/webhooks/revenuecat` (Authorization header check) and `POST /v1/billing/store/sync` re-read the customer from RevenueCat and save `store_*` on the user.
-- **Web subscribe:** Settings → Plan opens Stripe Checkout.
-- **Manage:** "Manage subscription" opens the Customer Portal.
-- **Webhooks:** `checkout.session.completed` and `customer.subscription.*` update the user's plan.
-- **Account deletion** cancels the Stripe subscription and deletes the RevenueCat customer. Store subscriptions can only be cancelled by the user; the app warns them first.
+**Phone apps: In-App Purchase through RevenueCat, never Stripe** (Apple guideline 3.1.1; Apple rejected 1.2.0 (9) for Stripe).
+
+| Piece | Value |
+|---|---|
+| SDK | `react-native-purchases` 11.1.1 (12.x needs PurchasesHybridCommon 21.x, not on CocoaPods yet) in `apps/mobile/src/store.ts` |
+| Keys | Public `appl_…` / `goog_…` in `eas.json` (`EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `_ANDROID_KEY`); secret `sk_…` (V1) in SSM |
+| Customer ID | The HoldMeNot user UUID (`Purchases.configure({ appUserID })`, `logIn` on account switch) |
+| Products | App Store `holdmenot_monthly` (group HoldMeNot); Google Play `holdmenot_monthly` with base plan `monthly` (`holdmenot_monthly:monthly` in RevenueCat) |
+| Entitlement | `holdmenot_pro` (`REVENUECAT_ENTITLEMENT`) |
+| Offering | `default` (current), Monthly package `$rc_monthly` with both store products |
+| Store → RevenueCat | Apple App Store Server Notifications V2 and Google real-time developer notifications (Pub/Sub) |
+| RevenueCat → API | Webhook `POST /v1/webhooks/revenuecat`. The server ignores the event body except for user IDs, re-reads each customer with `GET /v1/subscribers/{id}` and saves `store_source`, `store_product`, `store_expires_at` (later of expiry and grace period), `store_will_renew`, `store_billing_issue`, `store_management_url`. TEST events are skipped. |
+
+- **Settings → Plan** on a phone shows the store price, Subscribe, Restore purchases (required by Apple), the auto-renew disclosure with Terms of Use and Privacy links, and Manage (the store's subscription page). After a purchase or restore the app calls `POST /v1/billing/store/sync`.
+- A web (Stripe) subscriber sees their plan in the phone app as plain text, with no link to the web checkout.
+- **Web:** Settings → Plan opens Stripe Checkout; "Manage subscription" opens the Customer Portal; `checkout.session.completed` and `customer.subscription.*` update the user.
+- **Account deletion** cancels Stripe and deletes the RevenueCat customer. Store subscriptions can only be cancelled by the user in the App Store or Google Play, so the app warns them before deleting.
 
 ## Mobile app (iOS / Android)
 
 | Area | Detail |
 |---|---|
 | Builds | EAS profiles: `development` (dev client), `preview` (internal; APK on Android), `production` (App Store / Play; AAB). Build numbers auto-increment from remote app versions. `eas submit` uploads to App Store Connect and to the Play internal track as a draft. |
-| Identity | iOS `com.holdmenot.app`, Android `com.holdmenot.app` (new Play app; the old app.ringo.mobile is retired), scheme `ringo`, version 1.2.0. |
+| Identity | iOS `com.holdmenot.app` (App Store Connect app 6844647388; the old Ringo/RingVo app is retired). Android `com.holdmenot.app` (a new Play Console app; the old `app.ringo.mobile` app is retired). Firebase project `ringo-22cef`. Scheme `ringo`, version 1.2.0. |
 | Icons | Opaque 1024 px store icon; Android adaptive icon (foreground, background, monochrome); white notification icon; splash on `#0b0f1a` via `expo-splash-screen`. |
 | Push | Expo push → APNs / FCM. High-priority Android channel `calls`. Tapping a notification opens the call or In Call, including from a cold start. |
 | Permissions | Contacts (to pick a business) and notifications. Android blocks microphone, camera, location, phone state and similar. iOS privacy manifest: no tracking. |
 | Sign-in | Cognito hosted UI with PKCE in a private browser session. Google everywhere; Apple on iOS when `EXPO_PUBLIC_APPLE_SIGN_IN=true` (guideline 4.8). Tokens are stored in the Keychain/Keystore, this device only. |
-| Store rules | In-app account deletion. Settings has Privacy, Terms, Help & support and an auto-renew disclosure. Star-rating feedback opens the system review prompt for 4–5 stars. |
+| Store rules | In-app account deletion, plus https://holdmenot.com/delete-account.html for Google Play. Settings has Privacy, Terms, Help & support, Restore purchases and the auto-renew disclosure. Star-rating feedback opens the system review prompt for 4–5 stars. |
 
 ## Security
 
 - **Encryption:** KMS at rest (database, recordings, secrets) and TLS in transit. Account numbers and PINs are never stored; the agent asks for them mid-call.
 - **Sign-in:** the API accepts only Google or Apple identities with a verified email. `AUTH_DEV_BYPASS` is rejected in production.
-- **Webhooks:** Retell, Twilio and Stripe webhooks are all signature-checked.
+- **Webhooks:** Retell, Twilio and Stripe webhooks are signature-checked; the RevenueCat webhook checks a shared Authorization value (constant-time) and never trusts the event body, re-reading the customer from RevenueCat instead.
 - **Rate limits:** set per route (calls 20/h, phone codes 5/h, search 120/min, feedback 10/h).
-- **Responses:** CORS is limited to Ringo's own origins, and responses are `no-store`.
-- **Calls:** Ringo says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked.
+- **Responses:** CORS is limited to HoldMeNot's own origins, and responses are `no-store`.
+- **Calls:** HoldMeNot says it's an AI and that the call may be recorded. Emergency and premium numbers are blocked.
 - **Account deletion is a hard delete.** It:
   - deletes every row for the user;
   - deletes Retell recordings and transcripts;
-  - releases the Ringo number;
+  - releases the HoldMeNot number;
   - disconnects Google Calendar;
-  - cancels Stripe;
+  - cancels Stripe and deletes the RevenueCat customer;
   - removes the Cognito user.
 
 ## Known limits / next steps
@@ -161,4 +180,5 @@ Billing is on when Stripe (`STRIPE_SECRET_KEY`) or RevenueCat (`REVENUECAT_SECRE
 - **Messaging:** A2P 10DLC for US SMS; an approved WhatsApp Business sender.
 - **Caller reputation:** Twilio Trust Hub / SHAKEN-STIR and CNAM.
 - **Production stage:** a custom domain (`-c domainName=`) and a `prod` stage with Multi-AZ RDS, deletion protection and longer backups.
-- **App Store guideline 3.1.1:** the subscription is sold through Stripe, not In-App Purchase. Ringo's calls are a real-world service, which supports this, but Apple may disagree. See [store-launch.md](store-launch.md).
+- **Store status (Dec 10, 2026):** iOS 1.2.0 (build 4, In-App Purchase) is in App Review with `holdmenot_monthly`. Android 1.2.0 (versionCode 2) is on Play internal testing; a personal Play account needs a 14-day closed test with 12 testers before production. See [store-launch.md](store-launch.md).
+- **Operator:** an individual in California doing business as HoldMeNot, until AIforHuman LLC (California) is formed; then the Terms assign to the LLC and the Apple/Google accounts move to it.
