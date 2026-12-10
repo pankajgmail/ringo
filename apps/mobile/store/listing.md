@@ -74,7 +74,36 @@ HoldMeNot: AI Phone Assistant
 Your AI assistant calls businesses, waits on hold and answers your missed calls.
 
 **Full description** (4000)
-Use the same text as the App Store description above, but in PRICING change "billed to your Apple Account" to "billed to your Google Play account" and "Apple Account settings" to "Google Play subscriptions".
+Never wait on hold again.
+
+HoldMeNot is your AI phone assistant. Tell it who to call and what you need, like "reschedule my dentist appointment to next week" or "ask the cable company to waive the late fee." HoldMeNot places the call, sits through the hold music and phone menus, and talks to the business for you.
+
+WHEN IT NEEDS YOU, IT ASKS
+If the business offers a choice, like a different time slot or a price, HoldMeNot sends you a notification or a text. Reply right from your lock screen and HoldMeNot carries on. You stay in control without being stuck on the phone.
+
+ANSWERS THE CALLS YOU MISS
+Forward unanswered calls to your HoldMeNot line. HoldMeNot greets callers as your assistant, takes a message with a callback number, and sends you a summary.
+• Robocalls and scams get a polite "not interested" and the call ends.
+• Sales calls get asked what you'd get, what it costs, and whether there's a deadline, so you can decide later.
+• Every call is saved in your call history with a short summary.
+
+BUILT FOR REAL LIFE
+• Pick one or several contacts, or type any business number, and call now or schedule
+• Live status while your call is happening
+• Results by notification, SMS or WhatsApp
+• Appointments you book can go straight onto your Google Calendar
+• Fill in your profile once so HoldMeNot can share your name, account details and callback number when a business asks
+
+PRIVATE BY DESIGN
+Your contact list stays on your phone; only the people you choose to call are sent to HoldMeNot. It doesn't track you or sell your data, and you can delete your account and data at any time from Settings.
+
+PRICING
+Your first 5 calls are free. After that, HoldMeNot monthly is $9.99 a month for unlimited calls, billed to your Google Play account. It renews automatically unless you cancel at least 24 hours before the end of the current period; manage or cancel any time in Google Play → Payments & subscriptions.
+
+Terms of Service: https://holdmenot.com/terms.html
+Privacy Policy: https://holdmenot.com/privacy.html
+
+Questions or feedback? Tap the star in the app or email holdmenot.support@gmail.com.
 
 **Tags** (pick up to 5 in Play Console): Productivity, Personal assistant, Communication
 

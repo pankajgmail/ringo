@@ -127,9 +127,9 @@ npx eas-cli build -p android --profile production     # .aab; EAS creates and ke
      - App activity.
      - App info and performance.
      - Device IDs: push token.
-     - Financial info: purchase history (via Stripe).
+     - Financial info: purchase history (via Google Play Billing and RevenueCat).
 
-     Processors such as Retell, Twilio, Stripe and Google count as service providers, not "sharing".
+     Processors such as Retell, Twilio, RevenueCat and Google count as service providers, not "sharing".
    - **Account deletion**: give the web URL (`https://dhab8f4nxogwy.cloudfront.net`, then Settings → Delete my account) and describe what's deleted.
    - **Financial features**: none. **Government**: no. **Health**: no.
 6. Fill in the **Store listing**:
